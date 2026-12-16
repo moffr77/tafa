@@ -626,6 +626,13 @@
       <div class="text-[10.5px] text-[var(--muted)]">تتغيّر كل يوم</div>
     </div>
     <p class="mt-2 text-[13px] leading-[1.85] text-[#dbe4e8]" id="tipText"></p>
+    <div class="mt-3 border-t border-[var(--line-soft)] pt-2.5">
+      <div class="flex items-center justify-between">
+        <div class="text-[10.5px] font-bold text-[var(--em-2)]">تحدي الأسبوع</div>
+        <button class="btn btn-ghost !min-h-[38px] !px-3 text-[11px]" id="btnChallenge" type="button">خلصته</button>
+      </div>
+      <div class="mt-1 text-[12.5px] leading-[1.8] text-[#dbe4e8]" id="challengeText"></div>
+    </div>
   </section>
 
   <!-- emergency -->
@@ -1105,6 +1112,49 @@
     'افتكر إن اللي بتحاربه مش متعة، ده إحساس مؤقت بيبيعك وهم.'
   ];
 
+  var WEEK_CHALLENGES = [
+    'الأسبوع ده: مفيش موبايل في الأوضة وقت النوم.',
+    'الأسبوع ده: 20 دقيقة مشي كل يوم من غير موبايل في إيدك.',
+    'الأسبوع ده: اكتب في نوتة كل يوم سطر واحد عن إيه اللي عدّى.',
+    'الأسبوع ده: قول لحد تثق فيه إنك بتحاول.',
+    'الأسبوع ده: صيام عن السوشيال أول ساعة بعد الصحيان.',
+    'الأسبوع ده: كل مرة تحس برغبة، قوم غيّر مكانك فورًا.',
+    'الأسبوع ده: نام قبل 12 كل يوم.',
+    'الأسبوع ده: اقفل الإشعارات كلها ما عدا المكالمات.'
+  ];
+
+  function weekIndex() {
+    return Math.floor(Date.now() / (7 * 86400000));
+  }
+
+  function currentChallenge() {
+    return WEEK_CHALLENGES[weekIndex() % WEEK_CHALLENGES.length];
+  }
+
+  function challengeDone() {
+    return !!(S && S.challenge && S.challenge.w === weekIndex() && S.challenge.done);
+  }
+
+  function paintChallenge() {
+    var t = $('challengeText');
+    var b = $('btnChallenge');
+    if (!t) return;
+    var done = challengeDone();
+    t.textContent = (done ? '✓ ' : '') + currentChallenge();
+    t.style.color = done ? 'var(--em-2)' : '#dbe4e8';
+    if (b) b.textContent = done ? 'شيل العلامة' : 'خلصته';
+  }
+
+  function toggleChallenge() {
+    if (!S) return;
+    var w = weekIndex();
+    var done = challengeDone();
+    S.challenge = { w: w, done: !done };
+    saveState();
+    paintChallenge();
+    toast(done ? 'شيلنا العلامة. لسه قدامك الأسبوع.' : 'تمام. تحدي الأسبوع خلص.');
+  }
+
   function dailyTip() {
     var i = Math.floor(Date.now() / 86400000) % DAILY_TIPS.length;
     return DAILY_TIPS[i];
@@ -1140,6 +1190,7 @@
         light: !!s.light,
         moments: Array.isArray(s.moments) ? s.moments.filter(function (x) { return typeof x === 'number' && isFinite(x); }).slice(0, 200) : [],
         reminder: s.reminder && typeof s.reminder === 'object' ? { on: !!s.reminder.on, time: typeof s.reminder.time === 'string' ? s.reminder.time : '21:00', last: typeof s.reminder.last === 'string' ? s.reminder.last : '' } : { on: false, time: '21:00', last: '' },
+        challenge: s.challenge && typeof s.challenge === 'object' ? { w: typeof s.challenge.w === 'number' ? s.challenge.w : -1, done: !!s.challenge.done } : { w: -1, done: false },
         goal: typeof s.goal === 'number' && isFinite(s.goal) && s.goal >= 1 && s.goal <= 365 ? Math.round(s.goal) : GOAL
       };
     } catch (e) {
@@ -1332,6 +1383,7 @@
     }
     if (!$('msgText').textContent) paintMsg(rank);
     if ($('tipText')) $('tipText').textContent = dailyTip();
+    paintChallenge();
 
     var next = nextRankOf(rank);
     if (next) {
@@ -1566,7 +1618,7 @@
   }
 
   function begin(ts) {
-    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0, history: [], reasons: [], light: false, moments: [], reminder: { on: false, time: '21:00', last: '' } };
+    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0, history: [], reasons: [], light: false, moments: [], reminder: { on: false, time: '21:00', last: '' }, challenge: { w: -1, done: false } };
     saveState();
     closeAllSheets();
     startClock();
@@ -2211,7 +2263,8 @@
           light: !!st.light,
           moments: Array.isArray(st.moments) ? st.moments.filter(function (x) { return typeof x === 'number' && isFinite(x); }).slice(0, 200) : [],
           reminder: st.reminder && typeof st.reminder === 'object' ? { on: !!st.reminder.on, time: typeof st.reminder.time === 'string' ? st.reminder.time : '21:00', last: typeof st.reminder.last === 'string' ? st.reminder.last : '' } : { on: false, time: '21:00', last: '' },
-          goal: typeof st.goal === 'number' && st.goal >= 1 && st.goal <= 365 ? Math.round(st.goal) : GOAL
+          goal: typeof st.goal === 'number' && st.goal >= 1 && st.goal <= 365 ? Math.round(st.goal) : GOAL,
+          challenge: st.challenge && typeof st.challenge === 'object' ? { w: typeof st.challenge.w === 'number' ? st.challenge.w : -1, done: !!st.challenge.done } : { w: -1, done: false }
         };
         saveState();
         render();
@@ -2381,6 +2434,7 @@
     $('btnExport').addEventListener('click', exportData);
     $('btnImport').addEventListener('click', function () { $('importFile').click(); });
     $('btnShowBackup').addEventListener('click', showBackup);
+    $('btnChallenge').addEventListener('click', toggleChallenge);
     $('btnRestoreFirst').addEventListener('click', function () {
       var box = $('restoreFirstBox');
       if (!box) return;
@@ -2527,4 +2581,4 @@
 })();
 </script>
 </body>
-        </html>
+  </html>
