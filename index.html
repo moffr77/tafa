@@ -1594,8 +1594,18 @@
     openSheet('sheetSOS');
   }
 
+  var SOS_KEY = 'tafa.sosEnd.v1';
+
   function startSOS() {
-    sosEnd = Date.now() + 10 * 60000;
+    var saved = 0;
+    try { saved = parseInt(localStorage.getItem(SOS_KEY) || '0', 10) || 0; } catch (e) { saved = 0; }
+    var now = Date.now();
+    if (saved && saved > now && saved - now <= 10 * 60000) {
+      sosEnd = saved;                       // continue a countdown that was interrupted
+    } else {
+      sosEnd = now + 10 * 60000;
+      try { localStorage.setItem(SOS_KEY, String(sosEnd)); } catch (e) {}
+    }
     clearInterval(sosTimer);
     paintSOS();
     sosTimer = setInterval(paintSOS, 250);
@@ -1611,6 +1621,7 @@
     $('sosBar').style.width = ((left / total) * 100).toFixed(1) + '%';
     if (left <= 0) {
       clearInterval(sosTimer);
+      try { localStorage.removeItem(SOS_KEY); } catch (e) {}
       $('sosHint').textContent = 'عدّت الـ10 دقايق. الموجة عدّت، وإنت لسه واقف.';
       $('sosHint').className = 'mt-2 text-[11px] font-bold text-[var(--em-2)]';
     }
@@ -1618,6 +1629,7 @@
 
   function closeSOS() {
     clearInterval(sosTimer);
+    try { localStorage.removeItem(SOS_KEY); } catch (e) {}
     stopBreath();
     closeSheet('sheetSOS');
   }
@@ -2503,4 +2515,4 @@
 })();
 </script>
 </body>
-</html>
+ </html>
