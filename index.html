@@ -916,6 +916,28 @@
     </div>
 
     <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <div class="text-[11.5px] text-[var(--muted)]">أرقامك</div>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <div class="rounded-xl border border-[var(--line)] px-3 py-2">
+          <div class="text-[10px] text-[var(--muted)]">أطول مدة وصلتها</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[var(--gold-2)]"><span id="statBest">0</span> يوم</div>
+        </div>
+        <div class="rounded-xl border border-[var(--line)] px-3 py-2">
+          <div class="text-[10px] text-[var(--muted)]">مرات الانتكاس</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[#dbe4e8]"><span id="statRelapses">0</span> مرة</div>
+        </div>
+        <div class="rounded-xl border border-[var(--line)] px-3 py-2">
+          <div class="text-[10px] text-[var(--muted)]">متوسط المدة قبل الانتكاس</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[var(--em-2)]"><span id="statAvg">—</span></div>
+        </div>
+        <div class="rounded-xl border border-[var(--line)] px-3 py-2">
+          <div class="text-[10px] text-[var(--muted)]">مرات الصمود</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[#dbe4e8]"><span id="statWins">0</span> مرة</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
       <div class="text-[11.5px] text-[var(--muted)]">أسبابك (بتظهر في بطاقة الطوارئ)</div>
       <div class="mt-2 grid gap-2">
         <input id="reason1" type="text" maxlength="90" placeholder="مثال: عشان أرجع لصاحبي" class="w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[13px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
@@ -1996,6 +2018,28 @@
     return 'أكتر لحظات الضعف بتيجي الساعة ' + label + ' (' + bestCount + ' مرة). جهّز نفسك قبلها.';
   }
 
+  function renderStats() {
+    if (!S) return;
+    var day = 86400000;
+    var cur = Math.floor(elapsedMs() / day);
+    var best = Math.max(Math.round((S.athMs || 0) / day), cur);
+    var hist = Array.isArray(S.history) ? S.history : [];
+    var relapses = hist.length;
+    var avg = '—';
+    if (relapses > 0) {
+      var sum = 0, n = 0;
+      for (var i = 0; i < hist.length; i++) {
+        var d = hist[i] && typeof hist[i].d === 'number' ? hist[i].d : null;
+        if (d !== null && isFinite(d) && d >= 0) { sum += d; n++; }
+      }
+      if (n > 0) avg = Math.round(sum / n) + ' يوم';
+    }
+    if ($('statBest')) $('statBest').textContent = String(best);
+    if ($('statRelapses')) $('statRelapses').textContent = String(relapses);
+    if ($('statAvg')) $('statAvg').textContent = avg;
+    if ($('statWins')) $('statWins').textContent = String(S.wins || 0);
+  }
+
   function renderMoments() {
     var c = $('momentsCount');
     if (c) c.textContent = (S && S.moments ? S.moments.length : 0);
@@ -2083,6 +2127,7 @@
     if (!S) return;
     renderHistory();
     renderMoments();
+    renderStats();
     renderReminder();
     applyTheme();
     fillReasons();
