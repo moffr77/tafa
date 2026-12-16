@@ -2460,6 +2460,12 @@
 
     if (!S) {
       $('startInput').value = localInputValue(Date.now());
+      try {
+        if (readSnaps().length) {
+          var rf = $('btnRestoreFirst');
+          if (rf) rf.textContent = 'فيه نسخة محفوظة على الجهاز — استعادتها';
+        }
+      } catch (e) {}
       openSheet('sheetFirst');
       $('bigDays').textContent = '0';
       $('goalPct').textContent = '0';
@@ -2521,4 +2527,4 @@
 })();
 </script>
 </body>
-    </html>
+        </html>
