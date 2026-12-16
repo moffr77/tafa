@@ -1097,7 +1097,12 @@
     'الموبايل في أوضة تانية وقت النوم = نوم أعمق ومزاج أهدى.',
     'خد قرار واحد صغير كل يوم. الأيام بتجمع نفسها لوحدها.',
     'مهما كان اليوم وحش، الرقم اللي بنيته مش بيتهد. النهاردة مش بيبدأ من الصفر.',
-    'الشاشة مش بتريّح، هي بتسرق الوقت وترجّع تعب. جرّب 10 دقايق سكوت بدالها.'
+    'الشاشة مش بتريّح، هي بتسرق الوقت وترجّع تعب. جرّب 10 دقايق سكوت بدالها.',
+    'كل ما تقاوم رغبة، بتكسب ثقة في نفسك مش بتتشرى بفلوس.',
+    'جهّز بديل جاهز: مكان تروحه، حد تكلمه، حاجة تعملها. الرغبة بتحب الفراغ.',
+    'النهاردة الصعب هو بكرة السهل. عدّي النهاردة وخلاص.',
+    'متحكيش على نفسك في يوم وحش. الأيام الوحشة جزء من الطريق مش نهايته.',
+    'افتكر إن اللي بتحاربه مش متعة، ده إحساس مؤقت بيبيعك وهم.'
   ];
 
   function dailyTip() {
@@ -2262,17 +2267,18 @@
   function copyBackup() {
     var box = $('backupBox');
     if (!box || !box.value) { showBackup(); return; }
-    var ok = false;
-    try { box.focus(); box.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+    var fallback = function () {
+      var ok = false;
+      try { box.focus(); box.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      toast(ok ? 'اتنسخ. احفظه في مكان آمن.' : 'النسخ التلقائي مش شغال - الكود محدد، اضغط نسخ من لوحة المفاتيح.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(box.value).then(function () {
         toast('اتنسخ. احفظه في مكان آمن.');
-      }).catch(function () {
-        toast('النسخ التلقائي مش شغال - الكود محدد، اضغط نسخ من لوحة المفاتيح.');
-      });
+      }).catch(fallback);
       return;
     }
-    toast(ok ? 'اتنسخ. احفظه في مكان آمن.' : 'النسخ التلقائي مش شغال - الكود محدد، اضغط نسخ من لوحة المفاتيح.');
+    fallback();
   }
 
   function restoreBackup() {
@@ -2515,4 +2521,4 @@
 })();
 </script>
 </body>
- </html>
+    </html>
