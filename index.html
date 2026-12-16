@@ -870,7 +870,9 @@
       </div>
     </div>
 
-    <div class="mt-4 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">العدّاد</div>
+
+    <div class="rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
       <label for="goalInput" class="mb-1.5 block text-[11.5px] text-[var(--muted)]">هدفك بالأيام</label>
       <div class="flex gap-2">
         <input id="goalInput" type="number" inputmode="numeric" min="1" max="365" step="1" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[15px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
@@ -903,7 +905,9 @@
       </div>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">التذكير</div>
+
+    <div class="rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="text-[12.5px] font-bold text-[#dbe4e8]">تذكير يومي</div>
@@ -912,10 +916,12 @@
         <button class="btn btn-ghost !min-h-[44px] !px-4 text-[12px]" id="btnReminder" type="button">تشغيل</button>
       </div>
       <input id="reminderTime" type="time" value="21:00" class="num mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[14px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
-      <p class="mt-1.5 text-[10.5px] text-[#5f7078]">الإشعار بيظهر والتطبيق مفتوح أو متثبت على الشاشة الرئيسية.</p>
+      <p class="mt-1.5 text-[10.5px] text-[#5f7078]">التذكير بيظهرلك أول ما تفتح التطبيق بعد الميعاد، وكإشعار نظام لو التطبيق متثبت من المتصفح.</p>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">بياناتك</div>
+
+    <div class="rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
       <div class="flex items-center justify-between">
         <div class="text-[11.5px] text-[var(--muted)]">لحظات الضعف</div>
         <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="momentsCount">0</span> مرة</div>
@@ -966,7 +972,9 @@
       <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line)] p-3">
+<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">النسخ الاحتياطي</div>
+
+    <div class="rounded-2xl border border-[var(--line)] p-3">
       <div class="text-[11px] font-bold text-[var(--gold-2)]">نسخة احتياطية بالنص - تشتغل جوه التطبيق</div>
       <div class="mt-1 text-[10.5px] leading-5 text-[#9fb0b6]">اضغط «إظهار نسختي» وانسخ الكود واحفظه في أي مكان، وبعد التثبيت الجديد الصقه هنا واضغط «استعادة».</div>
       <textarea id="backupBox" rows="3" dir="ltr" spellcheck="false" class="num mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2 text-[11px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" placeholder="الصق كود النسخة الاحتياطية هنا"></textarea>
