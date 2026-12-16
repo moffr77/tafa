@@ -33,22 +33,34 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
-      - name: Build debug APK
-        run: gradle -p android assembleDebug --no-daemon --stacktrace
+      - name: Restore signing key
+        env:
+          SIGNING_B64: ${{ secrets.TAPA_SIGNING_B64 }}
+        run: |
+          if [ -z "$SIGNING_B64" ]; then echo "missing signing secret"; exit 1; fi
+          printf '%s' "$SIGNING_B64" | base64 -d > /tmp/signing.json
+          python3 -c "import json,base64,os;d=json.load(open('/tmp/signing.json'));open(os.path.expanduser('~/tafa.jks'),'wb').write(base64.b64decode(d['keystore_b64']));open('/tmp/kspass','w').write(d['store_pass']);open('/tmp/keypass','w').write(d['key_pass']);open('/tmp/alias','w').write(d['key_alias'])"
 
-      - name: Collect APK
+      - name: Build release APK
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Sign APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/tafa.apk
-          ls -la out
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" /tmp/tafa-aligned.apk
+          "$BT/apksigner" sign --ks "$HOME/tafa.jks" --ks-pass "file:/tmp/kspass" --key-pass "file:/tmp/keypass" --ks-key-alias "$(cat /tmp/alias)" --min-sdk-version 24 --v1-signing-enabled=true --v2-signing-enabled=true --v3-signing-enabled=true --out out/tafa.apk /tmp/tafa-aligned.apk
+          "$BT/apksigner" verify --verbose out/tafa.apk
+          ls -l out
 
       - name: Publish release with APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1
-          name: "تعافى 1.0"
+          name: "تعافى 1.2"
           body: |
             تطبيق تعافى — عدّاد أيام التعافي.
-            نسخة أندرويد (APK) تعمل أوفلاين بالكامل.
+            نسخة أندرويد (APK) تعمل أوفلاين بالكامل، موقّعة بمفتاح ثابت.
           files: out/tafa.apk
           fail_on_unmatched_files: true
