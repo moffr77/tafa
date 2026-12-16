@@ -8,16 +8,15 @@ android {
 
     defaultConfig {
         applicationId "com.moffr77.tafa"
-        minSdk 23
+        minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 3
+        versionName "1.2"
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
         }
         debug {
             minifyEnabled false
