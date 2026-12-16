@@ -649,6 +649,17 @@
 </div>
 
 <!-- ============ first run ============ -->
+<div id="cardViewer" style="position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.9);padding:16px">
+  <div style="width:100%;max-width:360px">
+    <img id="cardViewerImg" alt="بطاقة الإنجاز" style="width:100%;border-radius:18px;border:1px solid rgba(214,183,105,0.35)" />
+    <div style="margin-top:10px;text-align:center;font-size:11.5px;line-height:1.7;color:#c9d6db">اضغط مطوّل على الصورة واختار «حفظ الصورة» عشان تبقى في الاستوديو.</div>
+    <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <a id="cardViewerDl" class="btn btn-gold" download="tafa-card.png" href="#">تنزيل</a>
+      <button id="cardViewerClose" class="btn btn-ghost" type="button">قفل</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheetFirst" role="dialog" aria-modal="true" aria-labelledby="firstTitle">
   <div class="sheet-card">
     <div class="grabber"></div>
@@ -680,6 +691,15 @@
     <div class="mt-4 grid gap-2">
       <button class="btn btn-hero !min-h-[58px] !text-[18px]" id="btnStartNow" type="button">ابدأ من دلوقتي</button>
       <button class="btn btn-gold w-full" id="btnStartChosen" type="button">ابدأ بالوقت اللي اخترته</button>
+      <button class="btn btn-ghost w-full mt-2" id="btnRestoreFirst" type="button">عندي نسخة احتياطية</button>
+      <div id="restoreFirstBox" class="mt-2" style="display:none">
+        <textarea id="restoreFirstText" rows="3" dir="ltr" spellcheck="false" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2 text-[11px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" placeholder="الصق كود النسخة الاحتياطية هنا"></textarea>
+        <button class="btn btn-gold w-full mt-2" id="btnRestoreFirstGo" type="button">استعادة من الكود</button>
+        <div class="mt-3 border-t border-[var(--line-soft)] pt-2">
+          <div class="text-[10.5px] text-[#9fb0b6]">نسخ تلقائية على الجهاز</div>
+          <div id="snapListFirst"></div>
+        </div>
+      </div>
     </div>
     <p class="mt-3 text-center text-[10.5px] text-[#5f7078]">لو غلطت في الوقت، تقدر تعدّله بعدين من «إعادة ضبط محمية».</p>
   </div>
@@ -916,6 +936,11 @@
         <button class="btn btn-ghost" id="btnCopyBackup" type="button">نسخ الكود</button>
       </div>
       <button class="btn btn-gold w-full mt-2" id="btnRestoreBackup" type="button">استعادة من النص</button>
+      <div id="backupAgo" class="mt-2 text-center text-[10.5px] text-[#9fb0b6]"></div>
+      <div class="mt-3 border-t border-[var(--line-soft)] pt-2">
+        <div class="text-[10.5px] text-[#9fb0b6]">نسخ تلقائية محفوظة على الجهاز (آخر ٥ أيام)</div>
+        <div id="snapList"></div>
+      </div>
     </div>
 
     <button class="btn btn-danger w-full mt-3" id="btnWipe" type="button">حذف كل البيانات</button>
@@ -1061,6 +1086,66 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(S));
     } catch (e) {}
+    takeSnapshot();
+  }
+
+  var SNAP_KEY = 'tafa.snapshots.v1';
+  var snapBusy = false;
+
+  function readSnaps() {
+    try {
+      var raw = localStorage.getItem(SNAP_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x.t === 'number' && x.state; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function takeSnapshot() {
+    if (snapBusy || !S) return;
+    snapBusy = true;
+    try {
+      var arr = readSnaps();
+      var day = Math.floor(Date.now() / 86400000);
+      var last = arr[0];
+      if (last && Math.floor(last.t / 86400000) === day) {
+        arr[0] = { t: Date.now(), state: S };
+      } else {
+        arr.unshift({ t: Date.now(), state: S });
+      }
+      arr = arr.slice(0, 5);
+      localStorage.setItem(SNAP_KEY, JSON.stringify(arr));
+    } catch (e) {}
+    snapBusy = false;
+  }
+
+  function restoreSnapshot(idx) {
+    var arr = readSnaps();
+    var item = arr[idx];
+    if (!item || !item.state) { toast('مفيش نسخة تلقائية محفوظة.'); return; }
+    var st = item.state;
+    if (typeof st.startTs !== 'number' || !isFinite(st.startTs) || st.startTs <= 0) { toast('النسخة دي مش صالحة.'); return; }
+    applyBackup(JSON.stringify({ app: 'tafa', v: 1, state: st }));
+  }
+
+  function renderSnaps(boxId) {
+    var box = $(boxId || 'snapList');
+    if (!box) return;
+    var arr = readSnaps();
+    box.innerHTML = '';
+    if (!arr.length) {
+      box.innerHTML = '<div class="text-[10.5px] text-[#9fb0b6]">لسه مفيش نسخة تلقائية.</div>';
+      return;
+    }
+    arr.forEach(function (it, i) {
+      var d = new Date(it.t);
+      var days = Math.floor(((Date.now() - (it.state.startTs || Date.now())) / 86400000));
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-ghost w-full mt-2';
+      b.textContent = 'استعادة نسخة ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' (' + days + ' يوم)';
+      b.addEventListener('click', function () { restoreSnapshot(i); });
+      box.appendChild(b);
+    });
   }
 
   /* ---------------- helpers ---------------- */
@@ -1103,6 +1188,7 @@
   function openSheet(id) {
     var el = $(id);
     if (!el) return;
+    closeCardViewer();
     if (!document.querySelector('.sheet.show')) lastFocus = document.activeElement;
     el.classList.add('show');
     document.body.style.overflow = 'hidden';
@@ -1749,26 +1835,39 @@
     return cv;
   }
 
+  function openCardViewer(url, name) {
+    var ov = $('cardViewer');
+    var img = $('cardViewerImg');
+    var dl = $('cardViewerDl');
+    if (!ov || !img) return;
+    img.src = url;
+    if (dl) { dl.href = url; dl.download = name; }
+    ov.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCardViewer() {
+    var ov = $('cardViewer');
+    if (!ov) return;
+    ov.style.display = 'none';
+    if (!document.querySelector('.sheet.show')) document.body.style.overflow = '';
+  }
+
   function saveCard(mode) {
     try {
       var cv = makeCard(mode);
-      var done = function (url) {
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'tafa-day-' + Math.floor(elapsedMs() / DAY) + (mode === 'story' ? '-story' : '') + '.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-        toast('بطاقة الإنجاز اتحفظت في الصور.');
+      var name = 'tafa-day-' + Math.floor(elapsedMs() / DAY) + (mode === 'story' ? '-story' : '') + '.png';
+      var show = function (url) {
+        openCardViewer(url, name);
+        toast('بطاقة الإنجاز جاهزة — اضغط مطوّل على الصورة عشان تحفظها.');
       };
       if (cv.toBlob) {
         cv.toBlob(function (blob) {
           if (!blob) { toast('مش قادر أعمل البطاقة هنا.'); return; }
-          done(URL.createObjectURL(blob));
+          show(URL.createObjectURL(blob));
         }, 'image/png');
       } else {
-        done(cv.toDataURL('image/png'));
+        show(cv.toDataURL('image/png'));
       }
     } catch (e) {
       toast('مش قادر أعمل البطاقة هنا.');
@@ -1899,13 +1998,17 @@
   function checkReminder() {
     if (!S || !S.reminder || !S.reminder.on) return;
     var now = new Date();
-    var hh = pad(now.getHours()) + ':' + pad(now.getMinutes());
-    if (hh !== S.reminder.time) return;
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var parts = String(S.reminder.time || '21:00').split(':');
+    var target = parseInt(parts[0], 10) * 60 + parseInt(parts[1] || '0', 10);
+    if (!isFinite(target) || nowMin < target) return;
     if (S.reminder.last === todayKey()) return;
     S.reminder.last = todayKey();
     saveState();
     var days = Math.floor(elapsedMs() / DAY);
-    notify('إنت في يوم ' + days + '. افتح تعافى وشوف رتبتك.');
+    var text = 'إنت في يوم ' + days + '. افتح تعافى وشوف رتبتك.';
+    notify(text);
+    toast('تذكير اليوم: ' + text);
   }
 
   function toggleReminder() {
@@ -2033,10 +2136,27 @@
     return JSON.stringify({ app: 'tafa', v: 1, state: S });
   }
 
+  function updateBackupAgo() {
+    var el = $('backupAgo');
+    if (!el) return;
+    var at = 0;
+    try { at = parseInt(localStorage.getItem('tafa.backupAt') || '0', 10) || 0; } catch (e) { at = 0; }
+    if (!at) { el.textContent = 'لسه معملتش نسخة احتياطية.'; return; }
+    var mins = Math.floor((Date.now() - at) / 60000);
+    var when = mins < 2 ? 'من دقيقة' : (mins < 60 ? 'من ' + mins + ' دقيقة' : (mins < 1440 ? 'من ' + Math.floor(mins / 60) + ' ساعة' : 'من ' + Math.floor(mins / 1440) + ' يوم'));
+    el.textContent = 'آخر نسخة احتياطية ' + when + '.';
+  }
+
+  function markBackup() {
+    try { localStorage.setItem('tafa.backupAt', String(Date.now())); } catch (e) {}
+    updateBackupAgo();
+  }
+
   function showBackup() {
     var box = $('backupBox');
     if (!box) return;
     box.value = backupPayload();
+    markBackup();
     box.focus();
     try { box.select(); } catch (e) {}
     toast('الكود ظاهر - اضغط «نسخ الكود» واحفظه.');
@@ -2131,7 +2251,7 @@
 
     $('ringWrap').addEventListener('click', revealCurtain);
 
-    $('btnSettings').addEventListener('click', openSettings);
+    $('btnSettings').addEventListener('click', function () { updateBackupAgo(); renderSnaps(); openSettings(); });
     $('btnRanks').addEventListener('click', function () {
       renderRanks();
       openSheet('sheetRanks');
@@ -2158,6 +2278,20 @@
     $('btnExport').addEventListener('click', exportData);
     $('btnImport').addEventListener('click', function () { $('importFile').click(); });
     $('btnShowBackup').addEventListener('click', showBackup);
+    $('btnRestoreFirst').addEventListener('click', function () {
+      var box = $('restoreFirstBox');
+      if (!box) return;
+      var open = box.style.display !== 'none';
+      box.style.display = open ? 'none' : 'block';
+      if (!open) { renderSnaps('snapListFirst'); }
+    });
+    $('btnRestoreFirstGo').addEventListener('click', function () {
+      var ta = $('restoreFirstText');
+      if (!ta || !ta.value.trim()) { toast('الصق كود النسخة الأول.'); return; }
+      applyBackup(ta.value);
+    });
+    $('cardViewerClose').addEventListener('click', closeCardViewer);
+    $('cardViewer').addEventListener('click', function (e) { if (e.target && e.target.id === 'cardViewer') closeCardViewer(); });
     $('btnCopyBackup').addEventListener('click', copyBackup);
     $('btnRestoreBackup').addEventListener('click', restoreBackup);
     $('importFile').addEventListener('change', importData);
@@ -2242,6 +2376,7 @@
     applyTheme();
     if (reminderTimer) clearInterval(reminderTimer);
     reminderTimer = setInterval(checkReminder, 20000);
+    setTimeout(checkReminder, 400);
 
     if (isStandalone()) $('installLabel').textContent = 'متثبت ✓';
 
