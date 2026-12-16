@@ -2420,6 +2420,15 @@
 
     if (isStandalone()) $('installLabel').textContent = 'متثبت ✓';
 
+    // Inside the Android APK the WebView cannot download files or open a file
+    // picker, so the text backup panel is the only working path there.
+    if (location.protocol === 'file:') {
+      ['btnExport', 'btnImport', 'btnInstall'].forEach(function (id) {
+        var b = $(id);
+        if (b) b.style.display = 'none';
+      });
+    }
+
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
