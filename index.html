@@ -223,6 +223,9 @@
     transition: color 0.2s, background 0.2s;
   }
   .link-danger:hover { color: #ffb3b3; background: rgba(239, 68, 68, 0.08); }
+  body.light .link-danger { color: #b3261e; }
+  body.light .link-danger:hover { color: #8c1d17; background: rgba(179, 38, 30, 0.07); }
+  body.light .text-\[\#5f7078\] { color: #556662 !important; }
 
   /* ---------- counters ---------- */
   .counter {
@@ -424,6 +427,71 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  /* ---------- day mode ---------- */
+  body.light {
+    --gold: #a67c2e;
+    --gold-2: #8a6a1f;
+    --em-2: #0b7a55;
+    --muted: #6b7b77;
+    --line: rgba(166, 124, 46, 0.28);
+    --line-soft: rgba(0, 0, 0, 0.08);
+    color: #16211e;
+    background:
+      radial-gradient(120% 70% at 50% -12%, rgba(16, 185, 129, 0.16), transparent 62%),
+      radial-gradient(90% 60% at 6% 104%, rgba(216, 180, 90, 0.30), transparent 62%),
+      linear-gradient(180deg, #fdfbf4 0%, #f7f3e8 50%, #f1ebdc 100%);
+  }
+  body.light::before {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  }
+  body.light .glass {
+    background: linear-gradient(180deg, #ffffff, #fbf7ee);
+    border-color: rgba(166, 124, 46, 0.26);
+    box-shadow: 0 20px 40px -32px rgba(90, 75, 30, 0.45), inset 0 1px 0 #fff;
+  }
+  body.light .counter { background: linear-gradient(180deg, #fff, #f7f2e6); border-color: rgba(0, 0, 0, 0.08); }
+  body.light .btn-soft { background: linear-gradient(180deg, #fff, #f7f2e6); color: #2b3833; border-color: rgba(0, 0, 0, 0.09); }
+  body.light .btn-ghost { background: #fff; color: #2b3833; border-color: rgba(0, 0, 0, 0.1); }
+  body.light .sheet { background: rgba(240, 235, 222, 0.8); }
+  body.light .sheet-card {
+    background: linear-gradient(180deg, #fffdf7, #f8f3e7);
+    border-color: rgba(166, 124, 46, 0.3);
+    box-shadow: 0 -30px 70px -30px rgba(90, 75, 30, 0.5);
+  }
+  body.light .tip, body.light .hrow, body.light .rrow, body.light .mile { background: #fff; border-color: rgba(0, 0, 0, 0.08); }
+  body.light .bar { background: rgba(0, 0, 0, 0.09); }
+  body.light .ring-track { stroke: rgba(0, 0, 0, 0.08); }
+  body.light .ring-halo { background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 70%); }
+  body.light #toast { background: #fffdf7; color: #1c2724; border-color: rgba(166, 124, 46, 0.35); box-shadow: 0 18px 40px -22px rgba(90, 75, 30, 0.5); }
+  body.light .gold-text {
+    background: linear-gradient(178deg, #9a7420, #c39a35 45%, #7a5a14);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  body.light #celebrate { background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.22), rgba(250, 246, 236, 0.94) 62%); }
+  body.light .text-\[\#e9eef1\], body.light .text-\[\#f3f7f8\], body.light .text-\[\#dbe4e8\] { color: #1c2724 !important; }
+  body.light .text-\[\#c3d0d6\], body.light .text-\[\#9fb0b8\], body.light .text-\[\#8fa0a8\] { color: #4a5754 !important; }
+  body.light .text-\[\#5f7078\] { color: #7a8a86 !important; }
+  body.light .text-\[\#cdeadf\] { color: #0f5c46 !important; }
+  body.light .text-\[\#cdd9ff\] { color: #1e3a8a !important; }
+  body.light .text-\[\#f0e6cc\] { color: #5c4712 !important; }
+  body.light .text-\[\#ffd7d7\], body.light .text-\[\#f0dcdc\], body.light .text-\[\#e8d6d6\] { color: #7f1d1d !important; }
+  body.light .bg-\[\#0a1418\] { background: #ffffff !important; border-color: rgba(0, 0, 0, 0.12) !important; }
+
+  /* ---------- 320px ---------- */
+  @media (max-width: 359px) {
+    .counter .v { font-size: 17px; }
+    .counter .k { font-size: 9.5px; }
+    .mile .mv { font-size: 12px; }
+    .mile .mk { font-size: 8.5px; }
+    .btn-hero { font-size: 18px; }
+    .day-num { font-size: 46px; }
+    .btn-soft { font-size: 11.5px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
   }
@@ -546,7 +614,7 @@
   <section class="glass mt-3 rise d3 px-4 py-3.5">
     <div class="flex items-center justify-between">
       <div class="text-[11px] text-[var(--muted)]">آخر 30 يوم</div>
-      <div class="text-[11px] font-bold text-[var(--em-2)]"><span class="num" id="calCount">0</span> / 30</div>
+      <div class="text-[11px] font-bold text-[var(--em-2)]"><span class="num" id="calCount">0</span> من 30 يوم</div>
     </div>
     <div class="mt-2.5 flex items-stretch gap-[3px]" id="calGrid" aria-label="أيام التعافي في آخر 30 يوم"></div>
   </section>
@@ -789,6 +857,36 @@
     </div>
 
     <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[12.5px] font-bold text-[#dbe4e8]">الوضع النهاري</div>
+          <div class="text-[10.5px] text-[#5f7078]">ألوان فاتحة مريحة للعين في النور.</div>
+        </div>
+        <button class="btn btn-ghost !min-h-[44px] !px-4 text-[12px]" id="btnTheme" type="button">تشغيل</button>
+      </div>
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[12.5px] font-bold text-[#dbe4e8]">تذكير يومي</div>
+          <div class="text-[10.5px] text-[#5f7078]">إشعار على الجهاز في الوقت اللي تختاره.</div>
+        </div>
+        <button class="btn btn-ghost !min-h-[44px] !px-4 text-[12px]" id="btnReminder" type="button">تشغيل</button>
+      </div>
+      <input id="reminderTime" type="time" value="21:00" class="num mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[14px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+      <p class="mt-1.5 text-[10.5px] text-[#5f7078]">الإشعار بيظهر والتطبيق مفتوح أو متثبت على الشاشة الرئيسية.</p>
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <div class="flex items-center justify-between">
+        <div class="text-[11.5px] text-[var(--muted)]">لحظات الضعف</div>
+        <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="momentsCount">0</span> مرة</div>
+      </div>
+      <div class="mt-1.5 text-[11.5px] leading-[1.8] text-[#9fb0b8]" id="hardestHour">لسه محتاجين لحظات أكتر عشان نعرف أصعب ساعة عندك.</div>
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
       <div class="text-[11.5px] text-[var(--muted)]">أسبابك (بتظهر في بطاقة الطوارئ)</div>
       <div class="mt-2 grid gap-2">
         <input id="reason1" type="text" maxlength="90" placeholder="مثال: عشان أرجع لصاحبي" class="w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[13px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
@@ -938,6 +1036,9 @@
         wins: typeof s.wins === 'number' && isFinite(s.wins) && s.wins >= 0 ? Math.round(s.wins) : 0,
         history: Array.isArray(s.history) ? s.history.filter(function (x) { return x && typeof x.t === 'number' && typeof x.d === 'number'; }).slice(0, 20) : [],
         reasons: Array.isArray(s.reasons) ? s.reasons.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 3) : [],
+        light: !!s.light,
+        moments: Array.isArray(s.moments) ? s.moments.filter(function (x) { return typeof x === 'number' && isFinite(x); }).slice(0, 200) : [],
+        reminder: s.reminder && typeof s.reminder === 'object' ? { on: !!s.reminder.on, time: typeof s.reminder.time === 'string' ? s.reminder.time : '21:00', last: typeof s.reminder.last === 'string' ? s.reminder.last : '' } : { on: false, time: '21:00', last: '' },
         goal: typeof s.goal === 'number' && isFinite(s.goal) && s.goal >= 1 && s.goal <= 365 ? Math.round(s.goal) : GOAL
       };
     } catch (e) {
@@ -1302,7 +1403,7 @@
   }
 
   function begin(ts) {
-    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0, history: [], reasons: [] };
+    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0, history: [], reasons: [], light: false, moments: [], reminder: { on: false, time: '21:00', last: '' } };
     saveState();
     closeAllSheets();
     startClock();
@@ -1311,6 +1412,7 @@
 
   /* ---------------- emergency ---------------- */
   function openSOS() {
+    logMoment();
     var days = Math.floor(elapsedMs() / DAY);
     var rank = rankFor(days);
     var box = $('sosTips');
@@ -1496,7 +1598,7 @@
     var newAth = Math.max(oldAth, ms);
     var hist = (S.history || []).slice(0, 19);
     hist.unshift({ t: Date.now(), d: Math.floor(ms / DAY) });
-    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays(), wins: S.wins || 0, history: hist, reasons: S.reasons || [] };
+    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays(), wins: S.wins || 0, history: hist, reasons: S.reasons || [], light: !!S.light, moments: S.moments || [], reminder: S.reminder || { on: false, time: '21:00', last: '' } };
     saveState();
     closeAllSheets();
     render();
@@ -1702,12 +1804,133 @@
     });
   }
 
+  /* ---------------- day mode ---------------- */
+  function applyTheme() {
+    var on = !!(S && S.light);
+    document.body.classList.toggle('light', on);
+    var b = $('btnTheme');
+    if (b) b.textContent = on ? 'مقفول' : 'تشغيل';
+  }
+
+  function toggleTheme() {
+    if (!S) return;
+    S.light = !S.light;
+    saveState();
+    applyTheme();
+    toast(S.light ? 'الوضع النهاري شغال.' : 'رجعنا للوضع الليلي.');
+  }
+
+  /* ---------------- weak moments ---------------- */
+  function logMoment() {
+    if (!S) return;
+    S.moments = (S.moments || []).slice(0, 199);
+    S.moments.unshift(Date.now());
+    saveState();
+  }
+
+  function hardestHourText() {
+    var m = (S && S.moments) || [];
+    if (m.length < 2) return 'لسه محتاجين لحظات أكتر عشان نعرف أصعب ساعة عندك.';
+    var buckets = {};
+    m.forEach(function (t) {
+      var h = new Date(t).getHours();
+      buckets[h] = (buckets[h] || 0) + 1;
+    });
+    var best = -1;
+    var bestCount = 0;
+    Object.keys(buckets).forEach(function (k) {
+      if (buckets[k] > bestCount) { bestCount = buckets[k]; best = parseInt(k, 10); }
+    });
+    if (best < 0) return 'لسه محتاجين لحظات أكتر.';
+    var label = best === 0 ? '12 بالليل' : best < 12 ? best + ' الصبح' : best === 12 ? '12 الضهر' : (best - 12) + ' بعد الضهر';
+    return 'أكتر لحظات الضعف بتيجي الساعة ' + label + ' (' + bestCount + ' مرة). جهّز نفسك قبلها.';
+  }
+
+  function renderMoments() {
+    var c = $('momentsCount');
+    if (c) c.textContent = (S && S.moments ? S.moments.length : 0);
+    var t = $('hardestHour');
+    if (t) t.textContent = hardestHourText();
+  }
+
+  /* ---------------- daily reminder ---------------- */
+  var reminderTimer = null;
+
+  function renderReminder() {
+    var b = $('btnReminder');
+    var on = !!(S && S.reminder && S.reminder.on);
+    if (b) b.textContent = on ? 'مقفول' : 'تشغيل';
+    var inp = $('reminderTime');
+    if (inp && S && S.reminder && S.reminder.time) inp.value = S.reminder.time;
+  }
+
+  function notify(text) {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.showNotification) {
+            reg.showNotification('تعافى', { body: text, icon: './icon-192.png', badge: './icon-192.png' });
+          } else if (window.Notification) {
+            new Notification('تعافى', { body: text, icon: './icon-192.png' });
+          }
+        }).catch(function () {});
+        return;
+      }
+      if (window.Notification) new Notification('تعافى', { body: text, icon: './icon-192.png' });
+    } catch (e) {}
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function checkReminder() {
+    if (!S || !S.reminder || !S.reminder.on) return;
+    var now = new Date();
+    var hh = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    if (hh !== S.reminder.time) return;
+    if (S.reminder.last === todayKey()) return;
+    S.reminder.last = todayKey();
+    saveState();
+    var days = Math.floor(elapsedMs() / DAY);
+    notify('إنت في يوم ' + days + '. افتح تعافى وشوف رتبتك.');
+  }
+
+  function toggleReminder() {
+    if (!S) return;
+    if (S.reminder && S.reminder.on) {
+      S.reminder.on = false;
+      saveState();
+      renderReminder();
+      toast('التذكير اليومي اتقفل.');
+      return;
+    }
+    var t = $('reminderTime').value || '21:00';
+    S.reminder = { on: true, time: t, last: '' };
+    saveState();
+    renderReminder();
+    if (window.Notification && Notification.permission === 'default') {
+      Notification.requestPermission().then(function (p) {
+        if (p === 'denied') toast('المتصفح رفض الإشعارات. التذكير محفوظ وهتلاقيه في التطبيق.');
+        else toast('التذكير اليومي شغال الساعة ' + t + '.');
+      }).catch(function () { toast('التذكير اليومي اتحفظ الساعة ' + t + '.'); });
+    } else if (window.Notification && Notification.permission === 'denied') {
+      toast('المتصفح رافض الإشعارات. فعّلها من إعدادات المتصفح.');
+    } else {
+      toast('التذكير اليومي شغال الساعة ' + t + '.');
+    }
+  }
+
   /* ---------------- settings ---------------- */
   var wipeArmed = false;
 
   function openSettings() {
     if (!S) return;
     renderHistory();
+    renderMoments();
+    renderReminder();
+    applyTheme();
     fillReasons();
     $('goalInput').value = goalDays();
     $('startEdit').value = localInputValue(S.startTs);
@@ -1772,6 +1995,9 @@
           wins: typeof st.wins === 'number' && isFinite(st.wins) && st.wins >= 0 ? Math.round(st.wins) : 0,
           history: Array.isArray(st.history) ? st.history.filter(function (x) { return x && typeof x.t === 'number' && typeof x.d === 'number'; }).slice(0, 20) : [],
           reasons: Array.isArray(st.reasons) ? st.reasons.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 3) : [],
+          light: !!st.light,
+          moments: Array.isArray(st.moments) ? st.moments.filter(function (x) { return typeof x === 'number' && isFinite(x); }).slice(0, 200) : [],
+          reminder: st.reminder && typeof st.reminder === 'object' ? { on: !!st.reminder.on, time: typeof st.reminder.time === 'string' ? st.reminder.time : '21:00', last: typeof st.reminder.last === 'string' ? st.reminder.last : '' } : { on: false, time: '21:00', last: '' },
           goal: typeof st.goal === 'number' && st.goal >= 1 && st.goal <= 365 ? Math.round(st.goal) : GOAL
         };
         saveState();
@@ -1862,6 +2088,16 @@
     $('btnSettingsClose').addEventListener('click', function () { closeSheet('sheetSettings'); });
     $('btnSaveGoal').addEventListener('click', saveGoal);
     $('btnSaveStart').addEventListener('click', saveStart);
+    $('btnTheme').addEventListener('click', toggleTheme);
+    $('btnReminder').addEventListener('click', toggleReminder);
+    $('reminderTime').addEventListener('change', function () {
+      if (!S || !S.reminder) return;
+      S.reminder.time = $('reminderTime').value || '21:00';
+      S.reminder.last = '';
+      saveState();
+      toast('وقت التذكير بقى ' + S.reminder.time + '.');
+    });
+
     $('btnCard').addEventListener('click', function () { saveCard('square'); });
     $('btnCardStory').addEventListener('click', function () { saveCard('story'); });
     $('btnAbout').addEventListener('click', function () { openSheet('sheetAbout'); });
@@ -1943,8 +2179,14 @@
       paintMsg(r0);
     } else {
       applyCurtain();
+      applyTheme();
+      renderReminder();
       startClock();
     }
+
+    applyTheme();
+    if (reminderTimer) clearInterval(reminderTimer);
+    reminderTimer = setInterval(checkReminder, 20000);
 
     if (isStandalone()) $('installLabel').textContent = 'متثبت ✓';
 
