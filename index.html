@@ -523,6 +523,11 @@
     </div>
   </header>
 
+  <div id="storageWarn" class="mt-3 hidden rounded-2xl border border-[rgba(239,68,68,0.34)] bg-[rgba(239,68,68,0.08)] px-3.5 py-3 text-[11.5px] leading-[1.8] text-[#ffd7d7]">
+    المتصفح ده مش بيسمح بحفظ البيانات (وضع خاص أو تخزين مقفول). عدّادك هيضيع لما تقفل الصفحة —
+    افتحها من نافذة عادية، أو خد نسخة بالنص من الإعدادات كل مرة.
+  </div>
+
   <div class="desk-grid">
   <div class="desk-col-1">
 
@@ -707,6 +712,10 @@
     </div>
 
     <div class="mt-4 grid gap-2">
+      <div id="firstStorageWarn" class="mt-3 hidden rounded-2xl border border-[rgba(239,68,68,0.34)] bg-[rgba(239,68,68,0.08)] px-3.5 py-3 text-[11px] leading-[1.8] text-[#ffd7d7]">
+        المتصفح ده مش بيسمح بحفظ البيانات (وضع خاص أو تخزين مقفول). عدّادك هيضيع لما تقفل الصفحة —
+        افتحها من نافذة عادية، أو خد نسخة بالنص من الإعدادات.
+      </div>
       <button class="btn btn-hero !min-h-[58px] !text-[18px]" id="btnStartNow" type="button">ابدأ من دلوقتي</button>
       <button class="btn btn-gold w-full" id="btnStartChosen" type="button">ابدأ بالوقت اللي اخترته</button>
       <button class="btn btn-ghost w-full mt-2" id="btnRestoreFirst" type="button">عندي نسخة احتياطية</button>
@@ -1192,12 +1201,33 @@
   var lastDay = -1;
 
   /* ---------------- storage ---------------- */
+  function storageWorks() {
+    try {
+      localStorage.setItem('tafa.probe', '1');
+      var ok = localStorage.getItem('tafa.probe') === '1';
+      localStorage.removeItem('tafa.probe');
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function warnIfNoStorage() {
+    var ok = storageWorks();
+    ['storageWarn', 'firstStorageWarn'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      if (ok) el.classList.add('hidden');
+      else el.classList.remove('hidden');
+    });
+  }
+
   function loadState() {
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
       if (!s || typeof s.startTs !== 'number' || !isFinite(s.startTs) || s.startTs <= 0) return null;
+      if (s.startTs > Date.now()) s.startTs = Date.now();   // clock moved backwards
+
       return {
         startTs: s.startTs,
         athMs: typeof s.athMs === 'number' && isFinite(s.athMs) && s.athMs > 0 ? s.athMs : 0,
@@ -2561,6 +2591,7 @@
     loadCardIcon();
     S = loadState();
     if (S) takeSnapshot();
+    warnIfNoStorage();
 
     if (!S) {
       $('startInput').value = localInputValue(Date.now());
@@ -2631,4 +2662,4 @@
 })();
 </script>
 </body>
-  </html>
+    </html>
