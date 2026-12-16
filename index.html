@@ -2429,6 +2429,17 @@
 
   window.__tafaCard = makeCard;
 
+  // Android back button: close the top layer instead of leaving the app
+  window.__tafaBack = function () {
+    try {
+      var viewer = $('cardViewer');
+      if (viewer && viewer.style.display === 'flex') { closeCardViewer(); return true; }
+      var open = document.querySelector('.sheet.show');
+      if (open) { closeAllSheets(); return true; }
+      return false;
+    } catch (e) { return false; }
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
