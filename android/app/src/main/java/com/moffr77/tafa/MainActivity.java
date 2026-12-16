@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -55,10 +56,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-        } else {
+        if (web == null) {
             super.onBackPressed();
+            return;
         }
+        web.evaluateJavascript(
+            "(function(){try{return (window.__tafaBack && window.__tafaBack()) ? '1' : '0';}catch(e){return '0';}})()",
+            new ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String value) {
+                    if (value != null && value.indexOf('1') >= 0) return;
+                    if (web.canGoBack()) web.goBack();
+                    else MainActivity.super.onBackPressed();
+                }
+            });
     }
 }
