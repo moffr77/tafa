@@ -236,6 +236,21 @@
   .counter .v { font-size: 20px; font-weight: 700; line-height: 1.1; display: block; }
   .counter .k { font-size: 10.5px; color: var(--muted); margin-top: 2px; display: block; }
 
+  /* ---------- breathing ---------- */
+  .breath-wrap { position: relative; width: 76px; height: 76px; flex: 0 0 76px; display: grid; place-items: center; }
+  .breath {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid rgba(59, 91, 255, 0.55);
+    background: radial-gradient(circle, rgba(59, 91, 255, 0.26), rgba(59, 91, 255, 0.04));
+    transform: scale(0.6);
+    transition: transform 4s ease-in-out;
+    box-shadow: 0 0 26px -8px rgba(59, 91, 255, 0.95);
+  }
+  .breath.in { transform: scale(1); transition-duration: 4s; }
+  .breath.hold { transform: scale(1); transition-duration: 0.5s; }
+  .breath.out { transform: scale(0.6); transition-duration: 8s; }
+  .breath-num { position: relative; font-size: 18px; font-weight: 800; color: #dbe4ff; }
+
   /* ---------- milestones + calendar ---------- */
   .mile {
     display: flex; flex-direction: column; align-items: center; gap: 1px;
@@ -463,6 +478,13 @@
       </div>
     </div>
 
+    <div class="mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] text-[var(--muted)]">
+      <span aria-hidden="true">🛡️</span>
+      <span>صمدت</span>
+      <span class="num font-bold text-[var(--gold-2)]" id="winsCount">0</span>
+      <span>مرة</span>
+    </div>
+
     <div class="mt-3 grid grid-cols-4 gap-2" id="milestones" aria-label="محطات الرحلة"></div>
   </section>
 
@@ -577,7 +599,21 @@
       <div class="mt-2 text-[11px] text-[var(--muted)]" id="sosHint">العدّاد شغال. سيبه يخلص قبل أي قرار.</div>
     </div>
 
-    <div class="mt-4 grid gap-2" id="sosTips"></div>
+    <div class="mt-3 rounded-2xl border border-[rgba(59,91,255,0.28)] bg-[rgba(59,91,255,0.07)] px-3 py-3">
+      <div class="flex items-center gap-3">
+        <div class="breath-wrap">
+          <div class="breath" id="breathCircle"></div>
+          <span class="breath-num num" id="breathNum">4</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[12.5px] font-bold text-[#cdd9ff]" id="breathPhase">تنفس 4-7-8</div>
+          <div class="mt-0.5 text-[10.5px] text-[var(--muted)]">شهيق 4 · احبس 7 · زفير 8 — 3 دورات</div>
+          <button id="btnBreath" class="btn btn-ghost w-full mt-2 !min-h-[42px] text-[12px]" type="button">ابدأ التنفس</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 grid gap-2" id="sosTips"></div>
 
     <p class="mt-3 rounded-2xl border border-[rgba(16,185,129,0.24)] bg-[rgba(16,185,129,0.07)] px-3.5 py-3 text-[13px] leading-[1.85] text-[#cdeadf]" id="sosReassure"></p>
 
@@ -660,9 +696,9 @@
       <button class="btn btn-ghost w-full mt-2" id="btnSaveStart" type="button">تعديل وقت البداية</button>
     </div>
 
-    <div class="mt-3 grid grid-cols-2 gap-2">
-      <button class="btn btn-ghost" id="btnExport" type="button">📤 تصدير نسخة</button>
-      <button class="btn btn-ghost" id="btnImport" type="button">📥 استيراد نسخة</button>
+    <div class="mt-3 grid gap-2">
+      <button class="btn btn-ghost" id="btnExport" type="button">📤 تصدير نسخة احتياطية</button>
+      <button class="btn btn-ghost" id="btnImport" type="button">📥 استيراد نسخة احتياطية</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
     </div>
 
@@ -791,6 +827,7 @@
         athMs: typeof s.athMs === 'number' && isFinite(s.athMs) && s.athMs > 0 ? s.athMs : 0,
         lastDaySeen: typeof s.lastDaySeen === 'number' && isFinite(s.lastDaySeen) ? s.lastDaySeen : null,
         curtain: !!s.curtain,
+        wins: typeof s.wins === 'number' && isFinite(s.wins) && s.wins >= 0 ? Math.round(s.wins) : 0,
         goal: typeof s.goal === 'number' && isFinite(s.goal) && s.goal >= 1 && s.goal <= 365 ? Math.round(s.goal) : GOAL
       };
     } catch (e) {
@@ -911,6 +948,10 @@
       $('nextRankLeft').textContent = days >= goal ? 'اكتمل الهدف 👑' : 'باقي ' + (goal - days) + ' يوم';
     }
 
+    $('winsCount').textContent = S.wins || 0;
+
+    applyRankTheme(rank);
+
     renderMilestones(days);
     renderCalendar(days);
 
@@ -923,6 +964,26 @@
       celebrate(days);
     }
     lastDay = days;
+  }
+
+  var RANK_THEME = {
+    1: ['#ef4444', '#f4e3ae'],
+    2: ['#3b5bff', '#34d399'],
+    3: ['#34d399', '#f4e3ae'],
+    4: ['#f4e3ae', '#d8b45a']
+  };
+  var lastRankId = -1;
+
+  function applyRankTheme(rank) {
+    if (!rank || lastRankId === rank.id) return;
+    lastRankId = rank.id;
+    var stops = document.querySelectorAll('#ringGrad stop');
+    var colors = RANK_THEME[rank.id] || RANK_THEME[1];
+    if (stops && stops.length >= 3) {
+      stops[0].setAttribute('stop-color', colors[0]);
+      stops[2].setAttribute('stop-color', colors[1]);
+      stops[1].setAttribute('stop-color', colors[1]);
+    }
   }
 
   var MILESTONES = [7, 30, 60, 90];
@@ -1035,7 +1096,7 @@
   }
 
   function begin(ts) {
-    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL };
+    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0 };
     saveState();
     closeAllSheets();
     startClock();
@@ -1090,7 +1151,67 @@
 
   function closeSOS() {
     clearInterval(sosTimer);
+    stopBreath();
     closeSheet('sheetSOS');
+  }
+
+  /* ---------------- breathing ---------------- */
+  var breathTimer = null;
+
+  function stopBreath(resetText) {
+    if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+    var c = $('breathCircle');
+    if (c) c.className = 'breath';
+    var num = $('breathNum');
+    if (num) num.textContent = '4';
+    var ph = $('breathPhase');
+    if (ph && resetText !== false) ph.textContent = 'تنفس 4-7-8';
+    var b = $('btnBreath');
+    if (b) b.textContent = 'ابدأ التنفس';
+  }
+
+  function startBreath() {
+    stopBreath();
+    $('btnBreath').textContent = 'وقف التنفس';
+    var phases = [['in', 'شهيق', 4], ['hold', 'احبس', 7], ['out', 'زفير', 8]];
+    var i = 0;
+    var left = phases[0][2];
+    var cycles = 0;
+
+    function apply() {
+      var ph = phases[i];
+      $('breathCircle').className = 'breath ' + ph[0];
+      $('breathPhase').textContent = ph[1];
+      $('breathNum').textContent = left;
+    }
+    apply();
+
+    breathTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        i += 1;
+        if (i >= phases.length) {
+          i = 0;
+          cycles += 1;
+          if (cycles >= 3) {
+            stopBreath(false);
+            $('breathPhase').textContent = 'تم. جسمك بقى أهدى.';
+            toast('3 دورات تنفس. إنت أقرب للهدوء دلوقتي.');
+            return;
+          }
+        }
+        left = phases[i][2];
+      }
+      apply();
+    }, 1000);
+  }
+
+  function addWin() {
+    if (!S) return;
+    S.wins = (S.wins || 0) + 1;
+    saveState();
+    var el = $('winsCount');
+    if (el) el.textContent = S.wins;
   }
 
   /* ---------------- share ---------------- */
@@ -1100,6 +1221,7 @@
     var rank = rankFor(days);
     return 'أنا في اليوم ' + days + ' من رحلتي في التعافي 🕊️\n' +
       'رتبتي: ' + rank.name + ' ' + rank.emoji + '\n' +
+      (S && S.wins ? 'وصمدت ' + S.wins + ' مرة في اللحظات الصعبة.\n' : '') +
       'كل يوم بيعدّي، بيثبت إن الحرية ممكنة.\n' +
       'اللي بيبدأ، بيكسب. #تعافى';
   }
@@ -1165,7 +1287,7 @@
     var ms = elapsedMs();
     var oldAth = S.athMs || 0;
     var newAth = Math.max(oldAth, ms);
-    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays() };
+    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays(), wins: S.wins || 0 };
     saveState();
     closeAllSheets();
     render();
@@ -1237,6 +1359,7 @@
           athMs: typeof st.athMs === 'number' && isFinite(st.athMs) && st.athMs > 0 ? st.athMs : 0,
           lastDaySeen: typeof st.lastDaySeen === 'number' && isFinite(st.lastDaySeen) ? st.lastDaySeen : null,
           curtain: !!st.curtain,
+          wins: typeof st.wins === 'number' && isFinite(st.wins) && st.wins >= 0 ? Math.round(st.wins) : 0,
           goal: typeof st.goal === 'number' && st.goal >= 1 && st.goal <= 365 ? Math.round(st.goal) : GOAL
         };
         saveState();
@@ -1276,7 +1399,13 @@
     $('btnSOSClose').addEventListener('click', closeSOS);
     $('btnSOSWin').addEventListener('click', function () {
       closeSOS();
+      addWin();
       toast('ده الانتصار الحقيقي: لحظة عدّت وإنت واقف.');
+    });
+
+    $('btnBreath').addEventListener('click', function () {
+      if (breathTimer) { stopBreath(); return; }
+      startBreath();
     });
 
     $('btnShare').addEventListener('click', function () {
