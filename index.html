@@ -903,8 +903,19 @@
 
     <div class="mt-3 grid gap-2">
       <button class="btn btn-ghost" id="btnExport" type="button">📤 تصدير نسخة احتياطية</button>
-      <button class="btn btn-ghost" id="btnImport" type="button">📥 استيراد نسخة احتياطية</button>
+      <button class="btn btn-ghost" id="btnImport" type="button">📥 استيراد من ملف</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line)] p-3">
+      <div class="text-[11px] font-bold text-[var(--gold-2)]">نسخة احتياطية بالنص - تشتغل جوه التطبيق</div>
+      <div class="mt-1 text-[10.5px] leading-5 text-[#9fb0b6]">اضغط «إظهار نسختي» وانسخ الكود واحفظه في أي مكان، وبعد التثبيت الجديد الصقه هنا واضغط «استعادة».</div>
+      <textarea id="backupBox" rows="3" dir="ltr" spellcheck="false" class="num mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2 text-[11px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" placeholder="الصق كود النسخة الاحتياطية هنا"></textarea>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <button class="btn btn-ghost" id="btnShowBackup" type="button">إظهار نسختي</button>
+        <button class="btn btn-ghost" id="btnCopyBackup" type="button">نسخ الكود</button>
+      </div>
+      <button class="btn btn-gold w-full mt-2" id="btnRestoreBackup" type="button">استعادة من النص</button>
     </div>
 
     <button class="btn btn-danger w-full mt-3" id="btnWipe" type="button">حذف كل البيانات</button>
@@ -1978,13 +1989,10 @@
     }
   }
 
-  function importData(e) {
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    var fr = new FileReader();
-    fr.onload = function () {
-      try {
-        var d = JSON.parse(String(fr.result));
+  function applyBackup(text) {
+    try {
+      {
+        var d = JSON.parse(String(text));
         var st = d && d.state ? d.state : d;
         if (!st || typeof st.startTs !== 'number' || !isFinite(st.startTs) || st.startTs <= 0) throw new Error('bad');
         S = {
@@ -2004,12 +2012,56 @@
         render();
         closeAllSheets();
         toast('النسخة اترجعت بنجاح.');
-      } catch (err) {
-        toast('الملف ده مش نسخة تعافى صالحة.');
+        return true;
       }
-    };
+    } catch (err) {
+      toast('النص ده مش نسخة تعافى صالحة.');
+      return false;
+    }
+  }
+
+  function importData(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { applyBackup(fr.result); };
     fr.readAsText(f);
     e.target.value = '';
+  }
+
+  function backupPayload() {
+    return JSON.stringify({ app: 'tafa', v: 1, state: S });
+  }
+
+  function showBackup() {
+    var box = $('backupBox');
+    if (!box) return;
+    box.value = backupPayload();
+    box.focus();
+    try { box.select(); } catch (e) {}
+    toast('الكود ظاهر - اضغط «نسخ الكود» واحفظه.');
+  }
+
+  function copyBackup() {
+    var box = $('backupBox');
+    if (!box || !box.value) { showBackup(); return; }
+    var ok = false;
+    try { box.focus(); box.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(function () {
+        toast('اتنسخ. احفظه في مكان آمن.');
+      }).catch(function () {
+        toast('النسخ التلقائي مش شغال - الكود محدد، اضغط نسخ من لوحة المفاتيح.');
+      });
+      return;
+    }
+    toast(ok ? 'اتنسخ. احفظه في مكان آمن.' : 'النسخ التلقائي مش شغال - الكود محدد، اضغط نسخ من لوحة المفاتيح.');
+  }
+
+  function restoreBackup() {
+    var box = $('backupBox');
+    if (!box || !box.value.trim()) { toast('الصق كود النسخة الأول.'); return; }
+    applyBackup(box.value);
   }
 
   function wipeData() {
@@ -2105,6 +2157,9 @@
     $('btnSaveReasons').addEventListener('click', saveReasons);
     $('btnExport').addEventListener('click', exportData);
     $('btnImport').addEventListener('click', function () { $('importFile').click(); });
+    $('btnShowBackup').addEventListener('click', showBackup);
+    $('btnCopyBackup').addEventListener('click', copyBackup);
+    $('btnRestoreBackup').addEventListener('click', restoreBackup);
     $('importFile').addEventListener('change', importData);
     $('btnWipe').addEventListener('click', wipeData);
 
