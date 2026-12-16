@@ -2353,6 +2353,7 @@
     bind();
     loadCardIcon();
     S = loadState();
+    if (S) takeSnapshot();
 
     if (!S) {
       $('startInput').value = localInputValue(Date.now());
