@@ -474,7 +474,7 @@
         <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="112" stroke-dasharray="703.7" stroke-dashoffset="703.7" />
       </svg>
       <div class="ring-center">
-        <div class="day-num gold-text num secret" id="bigDays">0</div>
+        <div class="day-num gold-text num secret" id="bigDays" aria-live="polite" aria-atomic="true">0</div>
         <div class="mt-1 text-[12px] text-[var(--muted)]">يوم من التعافي</div>
         <div class="mt-2 inline-flex items-center gap-1 rounded-full border border-[rgba(216,180,90,0.28)] bg-[rgba(216,180,90,0.08)] px-2.5 py-1 text-[11px] font-bold text-[var(--gold-2)]">
           <span class="num secret" id="goalPct">0</span>% من الهدف
@@ -637,6 +637,11 @@
       </div>
     </div>
 
+    <div class="mt-3 hidden rounded-2xl border border-[rgba(216,180,90,0.35)] bg-[rgba(216,180,90,0.08)] px-3.5 py-3" id="sosReasons">
+      <div class="text-[11px] font-bold text-[var(--gold-2)]">ليه أنا مش هرجع</div>
+      <div class="mt-1.5 grid gap-1" id="sosReasonsList"></div>
+    </div>
+
     <div class="mt-3 grid gap-2" id="sosTips"></div>
 
     <p class="mt-3 rounded-2xl border border-[rgba(16,185,129,0.24)] bg-[rgba(16,185,129,0.07)] px-3.5 py-3 text-[13px] leading-[1.85] text-[#cdeadf]" id="sosReassure"></p>
@@ -743,6 +748,18 @@
       </div>
       <div class="mt-2 grid gap-1.5" id="histList"></div>
     </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <div class="text-[11.5px] text-[var(--muted)]">أسبابك (بتظهر في بطاقة الطوارئ)</div>
+      <div class="mt-2 grid gap-2">
+        <input id="reason1" type="text" maxlength="90" placeholder="مثال: عشان أرجع لصاحبي" class="w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[13px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+        <input id="reason2" type="text" maxlength="90" placeholder="مثال: عشان أبني جسمي" class="w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[13px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+        <input id="reason3" type="text" maxlength="90" placeholder="مثال: عشان أستاهل وقت أكتر" class="w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[13px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+      </div>
+      <button class="btn btn-ghost w-full mt-2" id="btnSaveReasons" type="button">حفظ أسبابي</button>
+    </div>
+
+    <button class="btn btn-gold w-full mt-3" id="btnCard" type="button">🖼️ احفظ بطاقة إنجاز</button>
 
     <div class="mt-3 grid gap-2">
       <button class="btn btn-ghost" id="btnExport" type="button">📤 تصدير نسخة احتياطية</button>
@@ -877,6 +894,7 @@
         curtain: !!s.curtain,
         wins: typeof s.wins === 'number' && isFinite(s.wins) && s.wins >= 0 ? Math.round(s.wins) : 0,
         history: Array.isArray(s.history) ? s.history.filter(function (x) { return x && typeof x.t === 'number' && typeof x.d === 'number'; }).slice(0, 20) : [],
+        reasons: Array.isArray(s.reasons) ? s.reasons.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 3) : [],
         goal: typeof s.goal === 'number' && isFinite(s.goal) && s.goal >= 1 && s.goal <= 365 ? Math.round(s.goal) : GOAL
       };
     } catch (e) {
@@ -925,16 +943,31 @@
     toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
+  var lastFocus = null;
+
   function openSheet(id) {
     var el = $(id);
+    if (!el) return;
+    if (!document.querySelector('.sheet.show')) lastFocus = document.activeElement;
     el.classList.add('show');
     document.body.style.overflow = 'hidden';
+    var first = el.querySelector('button, input, [href]');
+    if (first && first.focus) {
+      setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
   }
 
   function closeSheet(id) {
     var el = $(id);
+    if (!el) return;
     el.classList.remove('show');
-    if (!document.querySelector('.sheet.show')) document.body.style.overflow = '';
+    if (!document.querySelector('.sheet.show')) {
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) {
+        try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      }
+      lastFocus = null;
+    }
   }
 
   function closeAllSheets() {
@@ -1213,7 +1246,7 @@
   }
 
   function begin(ts) {
-    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0, history: [] };
+    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL, wins: 0, history: [], reasons: [] };
     saveState();
     closeAllSheets();
     startClock();
@@ -1240,6 +1273,7 @@
       box.appendChild(d);
     });
     $('sosReassure').textContent = rank.reassure;
+    paintReasons();
     startSOS();
     openSheet('sheetSOS');
   }
@@ -1406,11 +1440,197 @@
     var newAth = Math.max(oldAth, ms);
     var hist = (S.history || []).slice(0, 19);
     hist.unshift({ t: Date.now(), d: Math.floor(ms / DAY) });
-    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays(), wins: S.wins || 0, history: hist };
+    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays(), wins: S.wins || 0, history: hist, reasons: S.reasons || [] };
     saveState();
     closeAllSheets();
     render();
     toast('العدّاد رجع صفر. الرقم القديم اتحفظ في أعلى رقم قياسي.');
+  }
+
+  /* ---------------- achievement card ---------------- */
+  var cardIcon = null;
+  function loadCardIcon() {
+    try {
+      cardIcon = new Image();
+      cardIcon.src = './icon-192.png';
+    } catch (e) {
+      cardIcon = null;
+    }
+  }
+  function makeCard() {
+    var size = 1080;
+    var days = Math.floor(elapsedMs() / DAY);
+    var rank = rankFor(days);
+    var goal = goalDays();
+    var cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = size;
+    var ctx = cv.getContext('2d');
+
+    var bg = ctx.createLinearGradient(0, 0, size, size);
+    bg.addColorStop(0, '#06120f');
+    bg.addColorStop(0.55, '#08201c');
+    bg.addColorStop(1, '#04080a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    var glow = ctx.createRadialGradient(size * 0.5, size * 0.36, 30, size * 0.5, size * 0.36, size * 0.72);
+    glow.addColorStop(0, 'rgba(16,185,129,0.34)');
+    glow.addColorStop(1, 'rgba(16,185,129,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+
+    var gold = ctx.createRadialGradient(size * 0.16, size * 0.94, 20, size * 0.16, size * 0.94, size * 0.62);
+    gold.addColorStop(0, 'rgba(216,180,90,0.20)');
+    gold.addColorStop(1, 'rgba(216,180,90,0)');
+    ctx.fillStyle = gold;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = 'rgba(216,180,90,0.22)';
+    ctx.lineWidth = 3;
+    var pad = 34;
+    var rr = 44;
+    ctx.beginPath();
+    ctx.moveTo(pad + rr, pad);
+    ctx.lineTo(size - pad - rr, pad);
+    ctx.quadraticCurveTo(size - pad, pad, size - pad, pad + rr);
+    ctx.lineTo(size - pad, size - pad - rr);
+    ctx.quadraticCurveTo(size - pad, size - pad, size - pad - rr, size - pad);
+    ctx.lineTo(pad + rr, size - pad);
+    ctx.quadraticCurveTo(pad, size - pad, pad, size - pad - rr);
+    ctx.lineTo(pad, pad + rr);
+    ctx.quadraticCurveTo(pad, pad, pad + rr, pad);
+    ctx.closePath();
+    ctx.stroke();
+
+    if (cardIcon && cardIcon.complete && cardIcon.naturalWidth) {
+      var ic = 92;
+      ctx.save();
+      ctx.beginPath();
+      var ix = size / 2 - ic / 2;
+      var iy = 74;
+      var ir = 26;
+      ctx.moveTo(ix + ir, iy);
+      ctx.lineTo(ix + ic - ir, iy);
+      ctx.quadraticCurveTo(ix + ic, iy, ix + ic, iy + ir);
+      ctx.lineTo(ix + ic, iy + ic - ir);
+      ctx.quadraticCurveTo(ix + ic, iy + ic, ix + ic - ir, iy + ic);
+      ctx.lineTo(ix + ir, iy + ic);
+      ctx.quadraticCurveTo(ix, iy + ic, ix, iy + ic - ir);
+      ctx.lineTo(ix, iy + ir);
+      ctx.quadraticCurveTo(ix, iy, ix + ir, iy);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(cardIcon, ix, iy, ic, ic);
+      ctx.restore();
+    }
+
+    var cx = size / 2;
+    var cy = size * 0.455;
+    var r = 224;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+
+    var pct = Math.min(1, elapsedMs() / (goal * DAY));
+    var ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    ring.addColorStop(0, '#0ea472');
+    ring.addColorStop(0.55, '#34d399');
+    ring.addColorStop(1, '#f4e3ae');
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 16;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = '#f4e3ae';
+    ctx.font = '800 190px Tajawal, sans-serif';
+    ctx.fillText(String(days), cx, cy + 66);
+    ctx.font = '500 40px Tajawal, sans-serif';
+    ctx.fillStyle = '#9fb0b8';
+    ctx.fillText('يوم من التعافي', cx, cy + 130);
+
+    ctx.font = '800 60px Tajawal, sans-serif';
+    ctx.fillStyle = '#f4e3ae';
+    ctx.fillText(rank.name, cx, size * 0.795);
+
+    ctx.font = '500 38px Tajawal, sans-serif';
+    ctx.fillStyle = '#7f9098';
+    ctx.fillText(Math.floor(pct * 100) + '% من هدف ' + goal + ' يوم', cx, size * 0.862);
+    ctx.fillText('تعافى · عدّاد أيام التعافي', cx, size * 0.918);
+    return cv;
+  }
+
+  function saveCard() {
+    try {
+      var cv = makeCard();
+      var done = function (url) {
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'tafa-day-' + Math.floor(elapsedMs() / DAY) + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        toast('بطاقة الإنجاز اتحفظت في الصور.');
+      };
+      if (cv.toBlob) {
+        cv.toBlob(function (blob) {
+          if (!blob) { toast('مش قادر أعمل البطاقة هنا.'); return; }
+          done(URL.createObjectURL(blob));
+        }, 'image/png');
+      } else {
+        done(cv.toDataURL('image/png'));
+      }
+    } catch (e) {
+      toast('مش قادر أعمل البطاقة هنا.');
+    }
+  }
+
+  /* ---------------- my reasons ---------------- */
+  function fillReasons() {
+    var rs = (S && S.reasons) || [];
+    for (var i = 0; i < 3; i++) {
+      var el = $('reason' + (i + 1));
+      if (el) el.value = rs[i] || '';
+    }
+  }
+
+  function saveReasons() {
+    var out = [];
+    for (var i = 0; i < 3; i++) {
+      var el = $('reason' + (i + 1));
+      var v = el && el.value ? el.value.trim() : '';
+      if (v) out.push(v.slice(0, 90));
+    }
+    S.reasons = out;
+    saveState();
+    toast(out.length ? 'أسبابك اتحفظت. هتظهر في بطاقة الطوارئ.' : 'مسحت أسبابك.');
+  }
+
+  function paintReasons() {
+    var wrap = $('sosReasons');
+    var list = $('sosReasonsList');
+    if (!wrap || !list) return;
+    var rs = (S && S.reasons) || [];
+    list.innerHTML = '';
+    if (!rs.length) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    rs.forEach(function (t) {
+      var d = document.createElement('div');
+      d.className = 'text-[13px] leading-[1.8] text-[#f0e6cc]';
+      d.textContent = '• ' + t;
+      list.appendChild(d);
+    });
   }
 
   /* ---------------- settings ---------------- */
@@ -1419,6 +1639,7 @@
   function openSettings() {
     if (!S) return;
     renderHistory();
+    fillReasons();
     $('goalInput').value = goalDays();
     $('startEdit').value = localInputValue(S.startTs);
     $('btnWipe').textContent = 'حذف كل البيانات';
@@ -1481,6 +1702,7 @@
           curtain: !!st.curtain,
           wins: typeof st.wins === 'number' && isFinite(st.wins) && st.wins >= 0 ? Math.round(st.wins) : 0,
           history: Array.isArray(st.history) ? st.history.filter(function (x) { return x && typeof x.t === 'number' && typeof x.d === 'number'; }).slice(0, 20) : [],
+          reasons: Array.isArray(st.reasons) ? st.reasons.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 3) : [],
           goal: typeof st.goal === 'number' && st.goal >= 1 && st.goal <= 365 ? Math.round(st.goal) : GOAL
         };
         saveState();
@@ -1571,6 +1793,8 @@
     $('btnSettingsClose').addEventListener('click', function () { closeSheet('sheetSettings'); });
     $('btnSaveGoal').addEventListener('click', saveGoal);
     $('btnSaveStart').addEventListener('click', saveStart);
+    $('btnCard').addEventListener('click', saveCard);
+    $('btnSaveReasons').addEventListener('click', saveReasons);
     $('btnExport').addEventListener('click', exportData);
     $('btnImport').addEventListener('click', function () { $('importFile').click(); });
     $('importFile').addEventListener('change', importData);
@@ -1622,6 +1846,7 @@
 
   function init() {
     bind();
+    loadCardIcon();
     S = loadState();
 
     if (!S) {
@@ -1649,6 +1874,8 @@
       });
     }
   }
+
+  window.__tafaCard = makeCard;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
