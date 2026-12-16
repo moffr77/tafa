@@ -696,6 +696,7 @@
     <div class="mt-4 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
       <label for="startInput" class="mb-1.5 block text-[11.5px] text-[var(--muted)]">وقت البداية</label>
       <input id="startInput" type="datetime-local" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-3 text-[15px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+      <div class="mt-1.5 text-[10.5px] leading-5 text-[#9fb0b6]" id="startPreview"></div>
     </div>
 
     <div class="mt-2 grid grid-cols-3 gap-2">
@@ -2216,6 +2217,20 @@
     toast('الهدف بقى ' + v + ' يوم.');
   }
 
+  function paintStartPreview() {
+    var el = $('startPreview');
+    var inp = $('startInput');
+    if (!el || !inp) return;
+    var v = inp.value;
+    var ts = v ? new Date(v).getTime() : NaN;
+    if (!isFinite(ts) || ts <= 0) { el.textContent = ''; return; }
+    if (ts > Date.now() + 60000) { el.textContent = 'الوقت ده لسه مجاش. اختار وقت عدّى.'; return; }
+    var days = Math.floor((Date.now() - ts) / DAY);
+    el.textContent = days <= 0
+      ? 'العدّ هيبدأ من دلوقتي.'
+      : 'لو بدأت من الوقت ده، إنت النهاردة في يوم ' + days + '.';
+  }
+
   function saveStart() {
     var v = $('startEdit').value;
     var ts = v ? new Date(v).getTime() : NaN;
@@ -2225,7 +2240,7 @@
     S.lastDaySeen = Math.floor((Date.now() - ts) / DAY);
     saveState();
     render();
-    toast('وقت البداية اتعدّل.');
+    toast('وقت البداية اتعدّل. إنت في يوم ' + Math.floor(elapsedMs() / DAY) + '.');
   }
 
   function exportData() {
@@ -2475,6 +2490,9 @@
     $('btnPresetYday').addEventListener('click', function () { preset(1); });
     $('btnPresetWeek').addEventListener('click', function () { preset(7); });
     $('btnPresetMonth').addEventListener('click', function () { preset(30); });
+    $('startInput').addEventListener('input', paintStartPreview);
+    $('startInput').addEventListener('change', paintStartPreview);
+
     $('btnStartChosen').addEventListener('click', function () {
       var v = $('startInput').value;
       var ts = v ? new Date(v).getTime() : NaN;
