@@ -1957,6 +1957,7 @@
   function applyTheme() {
     var on = !!(S && S.light);
     document.body.classList.toggle('light', on);
+    document.documentElement.style.background = on ? '#f7f3e8' : '#05090b';
     var b = $('btnTheme');
     if (b) b.textContent = on ? 'مقفول' : 'تشغيل';
   }
