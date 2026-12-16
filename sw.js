@@ -1,5 +1,5 @@
 /* تعافى — service worker: offline-first */
-const CACHE = 'tafa-v1';
+const CACHE = 'tafa-v2';
 const CORE = [
   './',
   './index.html',
