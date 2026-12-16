@@ -617,6 +617,7 @@
       <div class="text-[11px] font-bold text-[var(--em-2)]"><span class="num" id="calCount">0</span> من 30 يوم</div>
     </div>
     <div class="mt-2.5 flex items-stretch gap-[3px]" id="calGrid" aria-label="أيام التعافي في آخر 30 يوم"></div>
+    <div class="mt-2 text-[10.5px] text-[var(--muted)]" id="weekLine"></div>
   </section>
 
   <!-- daily tip -->
@@ -1169,6 +1170,7 @@
     S.challenge = { w: w, done: !done };
     saveState();
     paintChallenge();
+    renderWeekLine();
     toast(done ? 'شيلنا العلامة. لسه قدامك الأسبوع.' : 'تمام. تحدي الأسبوع خلص.');
   }
 
@@ -1401,6 +1403,7 @@
     if (!$('msgText').textContent) paintMsg(rank);
     if ($('tipText')) $('tipText').textContent = dailyTip();
     paintChallenge();
+    renderWeekLine();
 
     var next = nextRankOf(rank);
     if (next) {
@@ -2104,6 +2107,19 @@
     return 'أكتر لحظات الضعف بتيجي الساعة ' + label + ' (' + bestCount + ' مرة). جهّز نفسك قبلها.';
   }
 
+  function renderWeekLine() {
+    var el = $('weekLine');
+    if (!el) return;
+    var now = new Date();
+    var day = now.getDay();                 // 0 = Sunday
+    var sinceSat = (day + 1) % 7;           // Saturday = 0
+    var weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - sinceSat);
+    var weekDays = Math.floor((now.getTime() - weekStart.getTime()) / DAY) + 1;
+    var streak = Math.floor(elapsedMs() / DAY) + 1;
+    var clean = Math.max(0, Math.min(weekDays, streak));
+    el.textContent = 'من أول الأسبوع (' + weekDays + ' يوم): ' + clean + ' يوم نضيف.';
+  }
+
   function renderStats() {
     if (!S) return;
     var day = 86400000;
@@ -2615,4 +2631,4 @@
 })();
 </script>
 </body>
-        </html>
+  </html>
