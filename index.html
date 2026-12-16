@@ -236,6 +236,34 @@
   .counter .v { font-size: 20px; font-weight: 700; line-height: 1.1; display: block; }
   .counter .k { font-size: 10.5px; color: var(--muted); margin-top: 2px; display: block; }
 
+  /* ---------- milestones + calendar ---------- */
+  .mile {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 7px 4px; border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.03);
+    opacity: 0.45; transition: opacity .35s ease, box-shadow .35s ease, border-color .35s ease, background .35s ease;
+  }
+  .mile.on {
+    opacity: 1;
+    border-color: rgba(216, 180, 90, 0.45);
+    background: linear-gradient(180deg, rgba(216, 180, 90, 0.18), rgba(216, 180, 90, 0.04));
+    box-shadow: 0 0 18px -8px rgba(216, 180, 90, 0.85);
+  }
+  .mile .mv { font-size: 14px; font-weight: 800; color: var(--gold-2); line-height: 1.1; }
+  .mile .mk { font-size: 9.5px; color: var(--muted); }
+  .cal-cell {
+    display: block; flex: 1 1 0; height: 26px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background .35s ease, box-shadow .35s ease, border-color .35s ease;
+  }
+  .cal-cell.on {
+    background: linear-gradient(180deg, #34d399, #0e9f6e);
+    border-color: rgba(52, 211, 153, 0.45);
+    box-shadow: 0 0 10px -4px rgba(52, 211, 153, 0.9);
+  }
+
   /* ---------- rank ---------- */
   .rank-badge {
     width: 46px; height: 46px; flex: 0 0 46px;
@@ -386,7 +414,7 @@
     </div>
     <div class="ms-auto text-left">
       <div class="text-[10.5px] text-[var(--muted)]">الهدف</div>
-      <div class="text-[13px] font-bold text-[var(--gold-2)]">90 يوم</div>
+      <div class="text-[13px] font-bold text-[var(--gold-2)]"><span class="num" id="goalLabel">90</span> يوم</div>
     </div>
   </header>
 
@@ -434,6 +462,8 @@
         <div class="mt-0.5 text-[15px] font-bold text-[var(--em-2)]"><span class="num secret" id="leftDays">90</span> <span class="text-[11px] font-normal text-[var(--muted)]">يوم</span></div>
       </div>
     </div>
+
+    <div class="mt-3 grid grid-cols-4 gap-2" id="milestones" aria-label="محطات الرحلة"></div>
   </section>
 
   </div>
@@ -466,6 +496,15 @@
     </div>
   </section>
 
+  <!-- last 30 days -->
+  <section class="glass mt-3 rise d3 px-4 py-3.5">
+    <div class="flex items-center justify-between">
+      <div class="text-[11px] text-[var(--muted)]">آخر 30 يوم</div>
+      <div class="text-[11px] font-bold text-[var(--em-2)]"><span class="num" id="calCount">0</span> / 30</div>
+    </div>
+    <div class="mt-2.5 flex items-stretch gap-[3px]" id="calGrid" aria-label="أيام التعافي في آخر 30 يوم"></div>
+  </section>
+
   <!-- emergency -->
   <div class="mt-4 rise d4">
     <button class="btn btn-hero" id="btnSOS" type="button">
@@ -476,10 +515,11 @@
   </div>
 
   <!-- secondary -->
-  <div class="mt-3 grid grid-cols-3 gap-2 rise d5">
+  <div class="mt-3 grid grid-cols-2 gap-2 rise d5">
     <button class="btn btn-soft" id="btnShare" type="button"><span class="ico" aria-hidden="true">📤</span><span>مشاركة الإنجاز</span></button>
     <button class="btn btn-soft" id="btnInstall" type="button"><span class="ico" aria-hidden="true">📲</span><span id="installLabel">تثبيت التطبيق</span></button>
     <button class="btn btn-soft" id="btnCurtain" type="button"><span class="ico" aria-hidden="true">🫆</span><span id="curtainLabel">وضع البصمة</span></button>
+    <button class="btn btn-soft" id="btnSettings" type="button"><span class="ico" aria-hidden="true">⚙️</span><span>الإعدادات</span></button>
   </div>
 
   <div class="mt-4 flex justify-center">
@@ -590,6 +630,44 @@
       <button class="btn btn-gold w-full" id="btnResetCancel2" type="button">لا، رجّعني</button>
       <button class="btn btn-danger w-full" id="btnResetConfirm" type="button">امسح وابدأ من جديد</button>
     </div>
+  </div>
+</div>
+
+<!-- ============ settings ============ -->
+<div class="sheet" id="sheetSettings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet-card">
+    <div class="grabber"></div>
+    <div class="flex items-start gap-3">
+      <div class="rank-badge">⚙️</div>
+      <div class="min-w-0 flex-1">
+        <h2 id="setTitle" class="text-[19px] font-extrabold text-[#f3f7f8]">الإعدادات</h2>
+        <p class="mt-0.5 text-[11.5px] text-[var(--muted)]">كل حاجة بتتعدّل هنا محفوظة على جهازك بس.</p>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <label for="goalInput" class="mb-1.5 block text-[11.5px] text-[var(--muted)]">هدفك بالأيام</label>
+      <div class="flex gap-2">
+        <input id="goalInput" type="number" inputmode="numeric" min="1" max="365" step="1" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[15px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+        <button class="btn btn-gold !min-h-[46px] shrink-0" id="btnSaveGoal" type="button">حفظ</button>
+      </div>
+      <p class="mt-1.5 text-[10.5px] text-[#5f7078]">الافتراضي 90 يوم. غيّره لو هدفك غير كده.</p>
+    </div>
+
+    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+      <label for="startEdit" class="mb-1.5 block text-[11.5px] text-[var(--muted)]">وقت بداية الرحلة</label>
+      <input id="startEdit" type="datetime-local" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[14px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
+      <button class="btn btn-ghost w-full mt-2" id="btnSaveStart" type="button">تعديل وقت البداية</button>
+    </div>
+
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <button class="btn btn-ghost" id="btnExport" type="button">📤 تصدير نسخة</button>
+      <button class="btn btn-ghost" id="btnImport" type="button">📥 استيراد نسخة</button>
+      <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
+    </div>
+
+    <button class="btn btn-danger w-full mt-3" id="btnWipe" type="button">حذف كل البيانات</button>
+    <button class="btn btn-gold w-full mt-2" id="btnSettingsClose" type="button">قفل</button>
   </div>
 </div>
 
@@ -712,7 +790,8 @@
         startTs: s.startTs,
         athMs: typeof s.athMs === 'number' && isFinite(s.athMs) && s.athMs > 0 ? s.athMs : 0,
         lastDaySeen: typeof s.lastDaySeen === 'number' && isFinite(s.lastDaySeen) ? s.lastDaySeen : null,
-        curtain: !!s.curtain
+        curtain: !!s.curtain,
+        goal: typeof s.goal === 'number' && isFinite(s.goal) && s.goal >= 1 && s.goal <= 365 ? Math.round(s.goal) : GOAL
       };
     } catch (e) {
       return null;
@@ -727,6 +806,12 @@
 
   /* ---------------- helpers ---------------- */
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function goalDays() {
+    var g = S && typeof S.goal === 'number' ? S.goal : GOAL;
+    if (!isFinite(g) || g < 1) g = GOAL;
+    return Math.min(365, Math.round(g));
+  }
 
   function elapsedMs() {
     if (!S) return 0;
@@ -790,9 +875,11 @@
     $('cMins').textContent = pad(mins);
     $('cSecs').textContent = pad(secs);
 
-    var pct = Math.min(100, (ms / (GOAL * DAY)) * 100);
+    var goal = goalDays();
+    var pct = Math.min(100, (ms / (goal * DAY)) * 100);
     $('goalPct').textContent = Math.floor(pct);
-    $('leftDays').textContent = Math.max(0, GOAL - days);
+    $('leftDays').textContent = Math.max(0, goal - days);
+    $('goalLabel').textContent = goal;
 
     var athMs = Math.max(S.athMs || 0, ms);
     $('athDays').textContent = Math.floor(athMs / DAY);
@@ -818,11 +905,14 @@
       $('nextRankLabel').textContent = 'الرتبة اللي بعدها: ' + next.name;
       $('nextRankLeft').textContent = 'باقي ' + Math.max(0, next.min - days) + ' يوم';
     } else {
-      var goalDone = Math.max(0, Math.min(GOAL, days));
-      $('rankBar').style.width = Math.round((goalDone / GOAL) * 100) + '%';
-      $('nextRankLabel').textContent = 'هدف 90 يوم';
-      $('nextRankLeft').textContent = days >= GOAL ? 'اكتمل الهدف 👑' : 'باقي ' + (GOAL - days) + ' يوم';
+      var goalDone = Math.max(0, Math.min(goal, days));
+      $('rankBar').style.width = Math.round((goalDone / goal) * 100) + '%';
+      $('nextRankLabel').textContent = 'هدف ' + goal + ' يوم';
+      $('nextRankLeft').textContent = days >= goal ? 'اكتمل الهدف 👑' : 'باقي ' + (goal - days) + ' يوم';
     }
+
+    renderMilestones(days);
+    renderCalendar(days);
 
     if (S.lastDaySeen === null) {
       S.lastDaySeen = days;
@@ -833,6 +923,57 @@
       celebrate(days);
     }
     lastDay = days;
+  }
+
+  var MILESTONES = [7, 30, 60, 90];
+
+  function renderMilestones(days) {
+    var box = $('milestones');
+    if (!box) return;
+    if (box.childElementCount !== MILESTONES.length) {
+      box.innerHTML = '';
+      MILESTONES.forEach(function (m) {
+        var d = document.createElement('div');
+        d.className = 'mile';
+        var v = document.createElement('span');
+        v.className = 'mv num';
+        v.textContent = m;
+        var k = document.createElement('span');
+        k.className = 'mk';
+        k.textContent = 'يوم';
+        d.appendChild(v);
+        d.appendChild(k);
+        box.appendChild(d);
+      });
+    }
+    var kids = box.children;
+    for (var i = 0; i < kids.length; i++) {
+      var need = MILESTONES[i];
+      kids[i].classList.toggle('on', days >= need);
+      kids[i].setAttribute('title', days >= need ? 'وصلت لـ' + need + ' يوم' : 'باقي ' + (need - days) + ' يوم');
+    }
+  }
+
+  function renderCalendar(days) {
+    var grid = $('calGrid');
+    if (!grid) return;
+    if (grid.childElementCount !== 30) {
+      grid.innerHTML = '';
+      for (var i = 0; i < 30; i++) {
+        var c = document.createElement('i');
+        c.className = 'cal-cell';
+        grid.appendChild(c);
+      }
+    }
+    var kids = grid.children;
+    var filled = 0;
+    for (var j = 0; j < 30; j++) {
+      var dayIndex = days - (29 - j);
+      var on = dayIndex >= 1 && dayIndex <= days;
+      if (on) filled++;
+      kids[j].classList.toggle('on', on);
+    }
+    $('calCount').textContent = filled;
   }
 
   function paintMsg(rank) {
@@ -894,7 +1035,7 @@
   }
 
   function begin(ts) {
-    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false };
+    S = { startTs: ts, athMs: 0, lastDaySeen: null, curtain: false, goal: GOAL };
     saveState();
     closeAllSheets();
     startClock();
@@ -1024,11 +1165,109 @@
     var ms = elapsedMs();
     var oldAth = S.athMs || 0;
     var newAth = Math.max(oldAth, ms);
-    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain };
+    S = { startTs: Date.now(), athMs: newAth, lastDaySeen: 0, curtain: S.curtain, goal: goalDays() };
     saveState();
     closeAllSheets();
     render();
     toast('العدّاد رجع صفر. الرقم القديم اتحفظ في أعلى رقم قياسي.');
+  }
+
+  /* ---------------- settings ---------------- */
+  var wipeArmed = false;
+
+  function openSettings() {
+    if (!S) return;
+    $('goalInput').value = goalDays();
+    $('startEdit').value = localInputValue(S.startTs);
+    $('btnWipe').textContent = 'حذف كل البيانات';
+    wipeArmed = false;
+    openSheet('sheetSettings');
+  }
+
+  function saveGoal() {
+    var v = parseInt($('goalInput').value, 10);
+    if (!isFinite(v) || v < 1 || v > 365) { toast('اكتب هدف بين 1 و365 يوم.'); return; }
+    S.goal = v;
+    saveState();
+    render();
+    toast('الهدف بقى ' + v + ' يوم.');
+  }
+
+  function saveStart() {
+    var v = $('startEdit').value;
+    var ts = v ? new Date(v).getTime() : NaN;
+    if (!isFinite(ts) || ts <= 0) { toast('اختار وقت صحيح الأول.'); return; }
+    if (ts > Date.now() + 60000) { toast('الوقت ده في المستقبل. اختار وقت عدّى.'); return; }
+    S.startTs = ts;
+    S.lastDaySeen = Math.floor((Date.now() - ts) / DAY);
+    saveState();
+    render();
+    toast('وقت البداية اتعدّل.');
+  }
+
+  function exportData() {
+    try {
+      var payload = JSON.stringify({ app: 'tafa', v: 1, state: S }, null, 2);
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'tafa-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('النسخة الاحتياطية اتنزلت على جهازك.');
+    } catch (e) {
+      toast('التصدير مش شغال على المتصفح ده.');
+    }
+  }
+
+  function importData(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(String(fr.result));
+        var st = d && d.state ? d.state : d;
+        if (!st || typeof st.startTs !== 'number' || !isFinite(st.startTs) || st.startTs <= 0) throw new Error('bad');
+        S = {
+          startTs: st.startTs,
+          athMs: typeof st.athMs === 'number' && isFinite(st.athMs) && st.athMs > 0 ? st.athMs : 0,
+          lastDaySeen: typeof st.lastDaySeen === 'number' && isFinite(st.lastDaySeen) ? st.lastDaySeen : null,
+          curtain: !!st.curtain,
+          goal: typeof st.goal === 'number' && st.goal >= 1 && st.goal <= 365 ? Math.round(st.goal) : GOAL
+        };
+        saveState();
+        render();
+        closeAllSheets();
+        toast('النسخة اترجعت بنجاح.');
+      } catch (err) {
+        toast('الملف ده مش نسخة تعافى صالحة.');
+      }
+    };
+    fr.readAsText(f);
+    e.target.value = '';
+  }
+
+  function wipeData() {
+    var b = $('btnWipe');
+    if (!wipeArmed) {
+      wipeArmed = true;
+      b.textContent = 'متأكد؟ اضغط تاني للمسح';
+      toast('ده هيمسح الأيام والرقم القياسي والهدف من الجهاز.');
+      setTimeout(function () {
+        wipeArmed = false;
+        if (b) b.textContent = 'حذف كل البيانات';
+      }, 6000);
+      return;
+    }
+    wipeArmed = false;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = null;
+    closeAllSheets();
+    location.reload();
   }
 
   /* ---------------- wire up ---------------- */
@@ -1072,6 +1311,15 @@
     });
 
     $('ringWrap').addEventListener('click', revealCurtain);
+
+    $('btnSettings').addEventListener('click', openSettings);
+    $('btnSettingsClose').addEventListener('click', function () { closeSheet('sheetSettings'); });
+    $('btnSaveGoal').addEventListener('click', saveGoal);
+    $('btnSaveStart').addEventListener('click', saveStart);
+    $('btnExport').addEventListener('click', exportData);
+    $('btnImport').addEventListener('click', function () { $('importFile').click(); });
+    $('importFile').addEventListener('change', importData);
+    $('btnWipe').addEventListener('click', wipeData);
 
     $('btnReset').addEventListener('click', function () { openSheet('sheetReset1'); });
     $('btnResetCancel1').addEventListener('click', function () { closeSheet('sheetReset1'); });
@@ -1128,6 +1376,7 @@
       $('goalPct').textContent = '0';
       $('athDays').textContent = '0';
       $('leftDays').textContent = '90';
+      $('goalLabel').textContent = '90';
       var r0 = RANKS[0];
       $('rankName').textContent = r0.name;
       $('rankEmoji').textContent = r0.emoji;
