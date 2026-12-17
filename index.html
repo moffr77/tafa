@@ -65,34 +65,48 @@
       radial-gradient(85% 55% at 92% 8%, rgba(59, 91, 255, 0.12), transparent 62%),
       radial-gradient(90% 60% at 6% 104%, rgba(216, 180, 90, 0.12), transparent 62%),
       linear-gradient(180deg, #05090b 0%, #071013 46%, #04070a 100%);
-    background-attachment: fixed;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(circle at 50% 18%, #000 0%, transparent 78%);
-    -webkit-mask-image: radial-gradient(circle at 50% 18%, #000 0%, transparent 78%);
+    background-repeat: no-repeat;
   }
 
   .shell { position: relative; z-index: 1; }
 
+  /* one card style across the app */
+  /* text inputs keep an app feel: no drag-to-resize handle */
+  textarea { resize: none; }
+
+  .card {
+    border-radius: 18px;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 14px;
+  }
+  body.light .card { background: rgba(255, 255, 255, 0.6); }
+
+  /* one section heading style */
+  .sec-title {
+    margin: 18px 0 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--gold-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(216, 180, 90, 0.28), transparent);
+  }
+
   .glass {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.052), rgba(255, 255, 255, 0.014));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.016)), #070f12;
     border: 1px solid var(--line);
     border-radius: 24px;
     box-shadow:
       0 24px 48px -30px rgba(0, 0, 0, 0.95),
       inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
   }
 
   .gold-text {
@@ -103,6 +117,7 @@
   }
 
   .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .counter .v.word { font-size: 0.72em; letter-spacing: 0; }
 
   /* ---------- header ---------- */
   .brand-icon {
@@ -346,9 +361,7 @@
     position: fixed; inset: 0; z-index: 60;
     display: flex; align-items: flex-end; justify-content: center;
     padding: 0;
-    background: rgba(2, 5, 6, 0.72);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    background: rgba(2, 5, 6, 0.9);
     opacity: 0; pointer-events: none;
     transition: opacity 0.26s ease;
   }
@@ -432,7 +445,7 @@
   .secret { transition: filter 0.35s ease, opacity 0.35s ease; }
 
   /* ---------- reveal on load ---------- */
-  .rise { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .rise { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.12s; }
   .d3 { animation-delay: 0.19s; } .d4 { animation-delay: 0.26s; }
   .d5 { animation-delay: 0.33s; }
@@ -468,7 +481,7 @@
   body.light .counter { background: linear-gradient(180deg, #fff, #f7f2e6); border-color: rgba(0, 0, 0, 0.08); }
   body.light .btn-soft { background: linear-gradient(180deg, #fff, #f7f2e6); color: #2b3833; border-color: rgba(0, 0, 0, 0.09); }
   body.light .btn-ghost { background: #fff; color: #2b3833; border-color: rgba(0, 0, 0, 0.1); }
-  body.light .sheet { background: rgba(240, 235, 222, 0.8); }
+  body.light .sheet { background: rgba(240, 235, 222, 0.94); }
   body.light .sheet-card {
     background: linear-gradient(180deg, #fffdf7, #f8f3e7);
     border-color: rgba(166, 124, 46, 0.3);
@@ -875,7 +888,7 @@
       </p>
     </div>
 
-    <button class="btn btn-gold w-full mt-4" id="btnAboutClose" type="button">تمام</button>
+    <button class="btn btn-ghost w-full mt-4" id="btnAboutClose" type="button">تمام</button>
   </div>
 </div>
 
@@ -891,7 +904,7 @@
       </div>
     </div>
     <div class="mt-4 grid gap-2" id="ranksList"></div>
-    <button class="btn btn-gold w-full mt-3" id="btnRanksClose" type="button">قفل</button>
+    <button class="btn btn-ghost w-full mt-3" id="btnRanksClose" type="button">قفل</button>
   </div>
 </div>
 
@@ -927,9 +940,9 @@
       </div>
     </div>
 
-<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">العدّاد</div>
+<div class="sec-title">العدّاد</div>
 
-    <div class="rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card">
       <label for="goalInput" class="mb-1.5 block text-[11.5px] text-[var(--muted)]">هدفك بالأيام</label>
       <div class="flex gap-2">
         <input id="goalInput" type="text" inputmode="numeric" autocomplete="off" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[15px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
@@ -938,7 +951,7 @@
       <p class="mt-1.5 text-[10.5px] text-[#5f7078]">الافتراضي 90 يوم. غيّره لو هدفك غير كده.</p>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card mt-3">
       <label for="startEdit" class="mb-1.5 block text-[11.5px] text-[var(--muted)]">وقت بداية الرحلة</label>
       <input id="startEdit" type="datetime-local" class="hidden" />
       <div class="grid grid-cols-3 gap-2">
@@ -949,7 +962,7 @@
       <button class="btn btn-ghost w-full mt-2" id="btnSaveStart" type="button">تعديل وقت البداية</button>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card mt-3">
       <div class="flex items-center justify-between">
         <div class="text-[11.5px] text-[var(--muted)]">سجل المحاولات</div>
         <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="histCount">0</span> محاولة</div>
@@ -957,7 +970,7 @@
       <div class="mt-2 grid gap-1.5" id="histList"></div>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card mt-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="text-[12.5px] font-bold text-[#dbe4e8]">الوضع النهاري</div>
@@ -967,9 +980,9 @@
       </div>
     </div>
 
-<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">التذكير</div>
+<div class="sec-title">التذكير</div>
 
-    <div class="rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="text-[12.5px] font-bold text-[#dbe4e8]">تذكير يومي</div>
@@ -982,9 +995,9 @@
       <p class="mt-1.5 text-[10.5px] text-[#5f7078]">التذكير بيظهرلك أول ما تفتح التطبيق بعد الميعاد، وكإشعار نظام لو التطبيق متثبت من المتصفح.</p>
     </div>
 
-<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">بياناتك</div>
+<div class="sec-title">بياناتك</div>
 
-    <div class="rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card">
       <div class="flex items-center justify-between">
         <div class="text-[11.5px] text-[var(--muted)]">لحظات الضعف</div>
         <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="momentsCount">0</span> مرة</div>
@@ -992,7 +1005,7 @@
       <div class="mt-1.5 text-[11.5px] leading-[1.8] text-[#9fb0b8]" id="hardestHour">لسه محتاجين لحظات أكتر عشان نعرف أصعب ساعة عندك.</div>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card mt-3">
       <div class="text-[11.5px] text-[var(--muted)]">أرقامك</div>
       <div class="mt-2 grid grid-cols-2 gap-2">
         <div class="rounded-xl border border-[var(--line)] px-3 py-2">
@@ -1014,7 +1027,7 @@
       </div>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3">
+    <div class="card mt-3">
       <div class="text-[11.5px] text-[var(--muted)]">أسبابك (بتظهر في بطاقة الطوارئ)</div>
       <div class="mt-2 grid gap-2">
         <input id="reason1" type="text" maxlength="90" placeholder="مثال: عشان أرجع لصاحبي" class="w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[13px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
@@ -1024,9 +1037,9 @@
       <button class="btn btn-ghost w-full mt-2" id="btnSaveReasons" type="button">حفظ أسبابي</button>
     </div>
 
-<div class="mt-4 mb-1.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--gold-2)]">النسخ الاحتياطي</div>
+<div class="sec-title">النسخ الاحتياطي</div>
 
-    <div class="rounded-2xl border border-[var(--line)] p-3">
+    <div class="card">
       <div class="text-[11px] font-bold text-[var(--gold-2)]">نسخة احتياطية بالنص - تشتغل جوه التطبيق</div>
       <div class="mt-1 text-[10.5px] leading-5 text-[#9fb0b6]">اضغط «إظهار نسختي» وانسخ الكود واحفظه في أي مكان، وبعد التثبيت الجديد الصقه هنا واضغط «استعادة».</div>
       <textarea id="backupBox" rows="3" dir="ltr" spellcheck="false" class="num mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2 text-[11px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" placeholder="الصق كود النسخة الاحتياطية هنا"></textarea>
@@ -1042,7 +1055,7 @@
       </div>
     </div>
 
-    <div class="mt-3 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.03)] p-3" id="fileBackupCard">
+    <div class="card mt-3" id="fileBackupCard">
       <div class="text-[11px] font-bold text-[var(--gold-2)]">نسخة بملف (في المتصفح)</div>
       <div class="mt-1 text-[10.5px] leading-5 text-[#9fb0b6]">بتنزل ملف على جهازك. جوه التطبيق استخدم النسخة النصية اللي فوق.</div>
       <div class="mt-2 grid gap-2">
@@ -1054,7 +1067,7 @@
 
     <button class="btn btn-danger w-full mt-3" id="btnWipe" type="button">حذف كل البيانات</button>
     <button class="btn btn-ghost w-full mt-2" id="btnAbout" type="button"><span class="ico" data-icon="info" aria-hidden="true"></span><span>عن تعافى والخصوصية</span></button>
-    <button class="btn btn-gold w-full mt-2" id="btnSettingsClose" type="button">قفل</button>
+    <button class="btn btn-ghost w-full mt-2" id="btnSettingsClose" type="button">قفل</button>
   </div>
 </div>
 
@@ -1351,7 +1364,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn btn-ghost w-full mt-2';
-      b.textContent = 'استعادة نسخة ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' (' + days + ' يوم)';
+      b.textContent = 'استعادة نسخة ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' (' + numWord(days) + ' يوم)';
       b.addEventListener('click', function () { restoreSnapshot(i); });
       box.appendChild(b);
     });
@@ -1529,6 +1542,24 @@
     if (el) el.textContent = ar(val);
   }
 
+  // A value that can be zero and is shown on its own is written as the word
+  // «صفر», never the Arabic-Indic zero (which reads as a dot on screen).
+  function numWord(n) {
+    var v = Math.round(Number(n));
+    if (!isFinite(v)) return '—';
+    return v === 0 ? 'صفر' : ar(String(v));
+  }
+
+  function setNum(id, n) {
+    var val = numWord(n);
+    if (lastVals[id] === val) return;
+    lastVals[id] = val;
+    var el = $(id);
+    if (!el) return;
+    el.textContent = val;
+    if (el.classList) el.classList.toggle('word', val === 'صفر');
+  }
+
   function render() {
     if (!S) return;
 
@@ -1538,20 +1569,28 @@
     var mins = Math.floor(ms / 60000) % 60;
     var secs = Math.floor(ms / 1000) % 60;
 
-    setText('bigDays', String(days));
-    setText('cDays', String(days));
-    setText('cHours', pad(hours));
-    setText('cMins', pad(mins));
-    setText('cSecs', pad(secs));
+    setNum('bigDays', days);
+    setNum('cDays', days);
+    if (hours === 0) setNum('cHours', 0); else setText('cHours', pad(hours));
+    if (mins === 0) setNum('cMins', 0); else setText('cMins', pad(mins));
+    if (secs === 0) setNum('cSecs', 0); else setText('cSecs', pad(secs));
 
     var goal = goalDays();
     var pct = Math.min(100, (ms / (goal * DAY)) * 100);
-    setText('goalPct', Math.floor(pct) + '٪');
-    setText('leftDays', String(Math.max(0, goal - days)));
+    var pctInt = Math.floor(pct);
+    var pctEl = $('goalPct');
+    if (pctInt === 0) {
+      setText('goalPct', 'صفر٪');
+      if (pctEl) pctEl.setAttribute('dir', 'rtl');
+    } else {
+      setText('goalPct', pctInt + '٪');
+      if (pctEl) pctEl.setAttribute('dir', 'ltr');
+    }
+    setNum('leftDays', Math.max(0, goal - days));
     setText('goalLabel', String(goal));
 
     var athMs = Math.max(S.athMs || 0, ms);
-    setText('athDays', String(Math.floor(athMs / DAY)));
+    setNum('athDays', Math.floor(athMs / DAY));
 
     var ring = $('ringProgress');
     ring.setAttribute('stroke-dasharray', CIRC.toFixed(1));
@@ -1585,7 +1624,7 @@
       $('nextRankLeft').textContent = days >= goal ? 'اكتمل الهدف 👑' : 'باقي ' + (goal - days) + ' يوم';
     }
 
-    setText('winsCount', String(S.wins || 0));
+    setNum('winsCount', S.wins || 0);
 
     applyRankTheme(rank);
 
@@ -1742,7 +1781,7 @@
       if (on) filled++;
       kids[j].classList.toggle('on', on);
     }
-    $('calCount').textContent = filled;
+    $('calCount').textContent = numWord(filled);
   }
 
   function paintMsg(rank) {
@@ -2302,10 +2341,10 @@
       }
       if (n > 0) avg = Math.round(sum / n) + ' يوم';
     }
-    if ($('statBest')) $('statBest').textContent = String(best);
-    if ($('statRelapses')) $('statRelapses').textContent = String(relapses);
+    if ($('statBest')) $('statBest').textContent = numWord(best);
+    if ($('statRelapses')) $('statRelapses').textContent = numWord(relapses);
     if ($('statAvg')) $('statAvg').textContent = avg;
-    if ($('statWins')) $('statWins').textContent = String(S.wins || 0);
+    if ($('statWins')) $('statWins').textContent = numWord(S.wins || 0);
   }
 
   function renderMoments() {
@@ -2861,10 +2900,11 @@
         }
       } catch (e) {}
       openSheet('sheetFirst');
-      $('bigDays').textContent = '0';
-      $('goalPct').textContent = '٠٪';
-      $('athDays').textContent = '0';
-      $('leftDays').textContent = '90';
+      $('bigDays').textContent = 'صفر';
+      $('goalPct').textContent = 'صفر٪';
+      $('goalPct').setAttribute('dir', 'rtl');
+      $('athDays').textContent = 'صفر';
+      $('leftDays').textContent = '٩٠';
       $('goalLabel').textContent = '90';
       var r0 = RANKS[0];
       $('rankName').textContent = r0.name;
