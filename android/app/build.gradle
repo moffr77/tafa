@@ -6,12 +6,17 @@ android {
     namespace 'com.moffr77.tafa'
     compileSdk 34
 
+    // The version comes from VERSION at the repo root, the same file the guard
+    // reads. Nothing types the number twice.
+    def appVersion = file("${rootDir}/../VERSION").text.trim()
+    def vParts = appVersion.tokenize('.').collect { it as int }
+
     defaultConfig {
         applicationId "com.moffr77.tafa"
         minSdk 24
         targetSdk 34
-        versionCode 13
-        versionName "1.9.3"
+        versionCode vParts[0] * 10000 + vParts[1] * 100 + vParts[2]
+        versionName appVersion
     }
 
     buildTypes {
