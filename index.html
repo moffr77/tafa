@@ -209,6 +209,11 @@
     border-color: var(--line-soft);
   }
   .btn-soft .ico { font-size: 20px; line-height: 1; }
+  .btn-soft.is-gold {
+    border-color: rgba(216, 180, 90, 0.45);
+    color: #ffeec2;
+    background: linear-gradient(180deg, rgba(216, 180, 90, 0.16), rgba(216, 180, 90, 0.05));
+  }
   .date-sel {
     -webkit-appearance: none; appearance: none;
     width: 100%; min-height: 48px; padding: 10px 34px 10px 12px;
@@ -546,7 +551,7 @@
     </div>
     <div class="ms-auto text-left">
       <div class="text-[10.5px] text-[var(--muted)]">الهدف</div>
-      <div class="text-[13px] font-bold text-[var(--gold-2)]"><span class="num" id="goalLabel">90</span> يوم</div>
+      <div class="text-[13px] font-bold text-[var(--gold-2)]"><span class="num" id="goalLabel">٩٠</span> يوم</div>
     </div>
   </header>
 
@@ -562,7 +567,7 @@
   <section class="glass mt-5 rise d2 px-4 py-5">
     <div class="ring-wrap" id="ringWrap">
       <div class="ring-halo"></div>
-      <svg viewBox="0 0 260 260" role="img" aria-label="نسبة التقدم نحو هدف 90 يوم">
+      <svg viewBox="0 0 260 260" role="img" aria-label="نسبة التقدم نحو هدف ٩٠ يوم">
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#0ea472" />
@@ -574,36 +579,36 @@
         <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="112" stroke-dasharray="703.7" stroke-dashoffset="703.7" />
       </svg>
       <div class="ring-center">
-        <div class="day-num gold-text num secret" id="bigDays" aria-live="polite" aria-atomic="true">0</div>
+        <div class="day-num gold-text num secret" id="bigDays" aria-live="polite" aria-atomic="true">٠</div>
         <div class="mt-1 text-[12px] text-[var(--muted)]">يوم من التعافي</div>
         <div class="mt-2 inline-flex items-center gap-1 rounded-full border border-[rgba(216,180,90,0.28)] bg-[rgba(216,180,90,0.08)] px-2.5 py-1 text-[11px] font-bold text-[var(--gold-2)]">
-          <span class="num secret" id="goalPct" dir="ltr">٠٪</span> من الهدف
+          <span class="num secret" id="goalPct" dir="rtl">٠٪</span> من الهدف
         </div>
       </div>
     </div>
 
     <div class="mt-5 grid grid-cols-4 gap-2">
-      <div class="counter"><span class="v num secret" id="cDays">0</span><span class="k">أيام</span></div>
-      <div class="counter"><span class="v num secret" id="cHours">00</span><span class="k">ساعات</span></div>
-      <div class="counter"><span class="v num secret" id="cMins">00</span><span class="k">دقايق</span></div>
-      <div class="counter"><span class="v num secret text-[var(--em-2)]" id="cSecs">00</span><span class="k">ثواني</span></div>
+      <div class="counter"><span class="v num secret" id="cDays">٠</span><span class="k">أيام</span></div>
+      <div class="counter"><span class="v num secret" id="cHours">٠٠</span><span class="k">ساعات</span></div>
+      <div class="counter"><span class="v num secret" id="cMins">٠٠</span><span class="k">دقايق</span></div>
+      <div class="counter"><span class="v num secret text-[var(--em-2)]" id="cSecs">٠٠</span><span class="k">ثواني</span></div>
     </div>
 
     <div class="mt-3 grid grid-cols-2 gap-2">
       <div class="rounded-2xl border border-[rgba(216,180,90,0.22)] bg-[rgba(216,180,90,0.06)] px-3 py-2.5">
         <div class="text-[10.5px] text-[var(--muted)]">أعلى رقم قياسي</div>
-        <div class="mt-0.5 text-[15px] font-bold text-[var(--gold-2)]"><span class="num secret" id="athDays">0</span> <span class="text-[11px] font-normal text-[var(--muted)]">يوم</span></div>
+        <div class="mt-0.5 text-[15px] font-bold text-[var(--gold-2)]"><span class="num secret" id="athDays">٠</span> <span class="text-[11px] font-normal text-[var(--muted)]">يوم</span></div>
       </div>
       <div class="rounded-2xl border border-[rgba(16,185,129,0.24)] bg-[rgba(16,185,129,0.06)] px-3 py-2.5">
         <div class="text-[10.5px] text-[var(--muted)]">باقي للهدف</div>
-        <div class="mt-0.5 text-[15px] font-bold text-[var(--em-2)]"><span class="num secret" id="leftDays">90</span> <span class="text-[11px] font-normal text-[var(--muted)]">يوم</span></div>
+        <div class="mt-0.5 text-[15px] font-bold text-[var(--em-2)]"><span class="num secret" id="leftDays">٩٠</span> <span class="text-[11px] font-normal text-[var(--muted)]">يوم</span></div>
       </div>
     </div>
 
     <div class="mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] text-[var(--muted)]">
       <span class="ico-lg" data-icon="shield" aria-hidden="true"></span>
       <span>صمدت</span>
-      <span class="num font-bold text-[var(--gold-2)]" id="winsCount">0</span>
+      <span class="num font-bold text-[var(--gold-2)]" id="winsCount">٠</span>
       <span>مرة</span>
     </div>
 
@@ -645,10 +650,10 @@
   <!-- last 30 days -->
   <section class="glass mt-3 rise d3 px-4 py-3.5">
     <div class="flex items-center justify-between">
-      <div class="text-[11px] text-[var(--muted)]">آخر 30 يوم</div>
-      <div class="text-[11px] font-bold text-[var(--em-2)]"><span class="num" id="calCount">0</span> من 30 يوم</div>
+      <div class="text-[11px] text-[var(--muted)]">آخر ٣٠ يوم</div>
+      <div class="text-[11px] font-bold text-[var(--em-2)]"><span class="num" id="calCount">٠</span> من ٣٠ يوم</div>
     </div>
-    <div class="mt-2.5 flex items-stretch gap-[3px]" id="calGrid" aria-label="أيام التعافي في آخر 30 يوم"></div>
+    <div class="mt-2.5 flex items-stretch gap-[3px]" id="calGrid" aria-label="أيام التعافي في آخر ٣٠ يوم"></div>
     <div class="mt-2 text-[10.5px] text-[var(--muted)]" id="weekLine"></div>
   </section>
 
@@ -680,7 +685,7 @@
   <!-- secondary -->
   <div class="mt-3 grid grid-cols-2 gap-2 rise d5">
     <button class="btn btn-soft" id="btnShare" type="button"><span class="ico" data-icon="share" aria-hidden="true"></span><span>مشاركة الإنجاز</span></button>
-    <button class="btn btn-soft" id="btnInstall" type="button"><span class="ico" data-icon="install" aria-hidden="true"></span><span id="installLabel">تثبيت التطبيق</span></button>
+    <button class="btn btn-soft is-gold" id="btnInstall" type="button"><span class="ico" data-icon="install" aria-hidden="true"></span><span id="installLabel">تثبيت التطبيق</span></button>
     <button class="btn btn-soft" id="btnCurtain" type="button"><span class="ico" data-icon="fingerprint" aria-hidden="true"></span><span id="curtainLabel">وضع البصمة</span></button>
     <button class="btn btn-soft" id="btnSettings" type="button"><span class="ico" data-icon="settings" aria-hidden="true"></span><span>الإعدادات</span></button>
   </div>
@@ -722,7 +727,7 @@
 
     <div class="mt-3 grid gap-1.5 rounded-2xl border border-[var(--line-soft)] bg-[rgba(255,255,255,0.025)] px-3.5 py-3 text-[12px] leading-[1.75] text-[#9fb0b8]">
       <div>• العدّاد بيكمل لوحده حتى لو قفلت التطبيق أو النت قطع.</div>
-      <div>• «لن أنتكِس» فيه نصائح وعداد 10 دقايق وتمرين تنفس.</div>
+      <div>• «لن أنتكِس» فيه نصائح وعداد ١٠ دقايق وتمرين تنفس.</div>
       <div>• الرتب بتتغير لوحدها: محارب ← مستعيد السيطرة ← الفارس النقي ← الحرّ الطليق.</div>
     </div>
 
@@ -772,12 +777,12 @@
       <div class="rank-badge" style="background: radial-gradient(circle at 30% 20%, rgba(239,68,68,.30), rgba(239,68,68,.06)); border-color: rgba(239,68,68,.45); box-shadow: 0 0 22px -8px rgba(239,68,68,.85);"><span data-icon="shield" class="rank-badge-ico"></span></div>
       <div class="min-w-0 flex-1">
         <h2 id="sosTitle" class="text-[19px] font-extrabold text-[#f3f7f8]">لن أنتكِس</h2>
-        <p class="mt-0.5 text-[11.5px] text-[var(--muted)]">قاعدة الـ10 دقايق: استحمل 10 دقايق بس، وهتعدّي.</p>
+        <p class="mt-0.5 text-[11.5px] text-[var(--muted)]">قاعدة الـ١٠ دقايق: استحمل ١٠ دقايق بس، وهتعدّي.</p>
       </div>
     </div>
 
     <div class="mt-4 rounded-2xl border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.07)] px-4 py-4 text-center">
-      <div class="timer num text-[var(--gold-2)]" id="sosTimer">10:00</div>
+      <div class="timer num text-[var(--gold-2)]" id="sosTimer">١٠:٠٠</div>
       <div class="mt-2 bar"><i id="sosBar" style="width: 100%; background: linear-gradient(90deg,#b91c1c,#ef4444 50%,#f4e3ae);"></i></div>
       <div class="mt-2 text-[11px] text-[var(--muted)]" id="sosHint">العدّاد شغال. سيبه يخلص قبل أي قرار.</div>
     </div>
@@ -786,11 +791,11 @@
       <div class="flex items-center gap-3">
         <div class="breath-wrap">
           <div class="breath" id="breathCircle"></div>
-          <span class="breath-num num" id="breathNum">4</span>
+          <span class="breath-num num" id="breathNum">٤</span>
         </div>
         <div class="min-w-0 flex-1">
-          <div class="text-[12.5px] font-bold text-[#cdd9ff]" id="breathPhase">تنفس 4-7-8</div>
-          <div class="mt-0.5 text-[10.5px] text-[var(--muted)]">شهيق 4 · احبس 7 · زفير 8 — 3 دورات</div>
+          <div class="text-[12.5px] font-bold text-[#cdd9ff]" id="breathPhase">تنفس ٤-٧-٨</div>
+          <div class="mt-0.5 text-[10.5px] text-[var(--muted)]">شهيق ٤ · احبس ٧ · زفير ٨ — ٣ دورات</div>
           <button id="btnBreath" class="btn btn-ghost w-full mt-2 !min-h-[42px] text-[12px]" type="button">ابدأ التنفس</button>
         </div>
       </div>
@@ -806,7 +811,7 @@
     <p class="mt-3 rounded-2xl border border-[rgba(16,185,129,0.24)] bg-[rgba(16,185,129,0.07)] px-3.5 py-3 text-[13px] leading-[1.85] text-[#cdeadf]" id="sosReassure"></p>
 
     <div class="mt-4 grid gap-2">
-      <button class="btn btn-hero !min-h-[56px] !text-[17px]" id="btnSOSWin" type="button">عدّت الـ10 دقايق وأنا كويس</button>
+      <button class="btn btn-hero !min-h-[56px] !text-[17px]" id="btnSOSWin" type="button">عدّت الـ١٠ دقايق وأنا كويس</button>
       <button class="btn btn-ghost w-full" id="btnSOSClose" type="button">أكمل نهارك</button>
     </div>
   </div>
@@ -847,7 +852,7 @@
 
     <p class="mt-3 rounded-2xl border border-[rgba(239,68,68,0.34)] bg-[rgba(239,68,68,0.08)] px-3.5 py-3.5 text-[13.5px] leading-[1.95] text-[#f0dcdc]">
       بعد الضغط على الزرار ده، مفيش رجوع. مش هتلاقي الأيام دي تاني، ومش هينفع تقول «كنت هكمل».
-      لو لسه فيك حاجة بتقاوم، اقفل الشاشة وارجع بعد 10 دقايق. لو رجعت بالفعل وعايز صفحة جديدة بصدق، اضغط.
+      لو لسه فيك حاجة بتقاوم، اقفل الشاشة وارجع بعد ١٠ دقايق. لو رجعت بالفعل وعايز صفحة جديدة بصدق، اضغط.
     </p>
 
     <div class="mt-4 grid gap-2">
@@ -877,7 +882,7 @@
       </div>
       <div class="rounded-2xl border border-[rgba(216,180,90,0.28)] bg-[rgba(216,180,90,0.06)] px-3.5 py-3 text-[12.5px] leading-[1.9] text-[#e9dcb8]">
         <strong class="text-[var(--gold-2)]">قبل أي مسح أو تحديث:</strong> خد نسخة بالنص من الإعدادات ← «إظهار نسختي» ← «نسخ الكود»،
-        واحفظه في نوتة أو رسالة لنفسك. التطبيق كمان بيحفظ نسخة تلقائية كل يوم على الجهاز (آخر 5 أيام)،
+        واحفظه في نوتة أو رسالة لنفسك. التطبيق كمان بيحفظ نسخة تلقائية كل يوم على الجهاز (آخر ٥ أيام)،
         وتقدر تستعيدها من أول شاشة لو مسحت بياناتك بالغلط.
       </div>
       <div class="rounded-2xl border border-[var(--line-soft)] px-3.5 py-3 text-[12.5px] leading-[1.9] text-[#9fb0b8]">
@@ -948,7 +953,7 @@
         <input id="goalInput" type="text" inputmode="numeric" autocomplete="off" class="num w-full rounded-xl border border-[var(--line)] bg-[#0a1418] px-3 py-2.5 text-[15px] text-[#e9eef1] outline-none focus:border-[var(--gold)]" />
         <button class="btn btn-gold !min-h-[46px] shrink-0" id="btnSaveGoal" type="button">حفظ</button>
       </div>
-      <p class="mt-1.5 text-[10.5px] text-[#5f7078]">الافتراضي 90 يوم. غيّره لو هدفك غير كده.</p>
+      <p class="mt-1.5 text-[10.5px] text-[#5f7078]">الافتراضي ٩٠ يوم. غيّره لو هدفك غير كده.</p>
     </div>
 
     <div class="card mt-3">
@@ -965,7 +970,7 @@
     <div class="card mt-3">
       <div class="flex items-center justify-between">
         <div class="text-[11.5px] text-[var(--muted)]">سجل المحاولات</div>
-        <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="histCount">0</span> محاولة</div>
+        <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="histCount">٠</span> محاولة</div>
       </div>
       <div class="mt-2 grid gap-1.5" id="histList"></div>
     </div>
@@ -1000,7 +1005,7 @@
     <div class="card">
       <div class="flex items-center justify-between">
         <div class="text-[11.5px] text-[var(--muted)]">لحظات الضعف</div>
-        <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="momentsCount">0</span> مرة</div>
+        <div class="text-[11px] font-bold text-[var(--gold-2)]"><span class="num" id="momentsCount">٠</span> مرة</div>
       </div>
       <div class="mt-1.5 text-[11.5px] leading-[1.8] text-[#9fb0b8]" id="hardestHour">لسه محتاجين لحظات أكتر عشان نعرف أصعب ساعة عندك.</div>
     </div>
@@ -1010,11 +1015,11 @@
       <div class="mt-2 grid grid-cols-2 gap-2">
         <div class="rounded-xl border border-[var(--line)] px-3 py-2">
           <div class="text-[10px] text-[var(--muted)]">أطول مدة وصلتها</div>
-          <div class="num mt-0.5 text-[16px] font-extrabold text-[var(--gold-2)]"><span id="statBest">0</span> يوم</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[var(--gold-2)]"><span id="statBest">٠</span> يوم</div>
         </div>
         <div class="rounded-xl border border-[var(--line)] px-3 py-2">
           <div class="text-[10px] text-[var(--muted)]">مرات الانتكاس</div>
-          <div class="num mt-0.5 text-[16px] font-extrabold text-[#dbe4e8]"><span id="statRelapses">0</span> مرة</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[#dbe4e8]"><span id="statRelapses">٠</span> مرة</div>
         </div>
         <div class="rounded-xl border border-[var(--line)] px-3 py-2">
           <div class="text-[10px] text-[var(--muted)]">متوسط المدة قبل الانتكاس</div>
@@ -1022,7 +1027,7 @@
         </div>
         <div class="rounded-xl border border-[var(--line)] px-3 py-2">
           <div class="text-[10px] text-[var(--muted)]">مرات الصمود</div>
-          <div class="num mt-0.5 text-[16px] font-extrabold text-[#dbe4e8]"><span id="statWins">0</span> مرة</div>
+          <div class="num mt-0.5 text-[16px] font-extrabold text-[#dbe4e8]"><span id="statWins">٠</span> مرة</div>
         </div>
       </div>
     </div>
@@ -1067,6 +1072,7 @@
 
     <button class="btn btn-danger w-full mt-3" id="btnWipe" type="button">حذف كل البيانات</button>
     <button class="btn btn-ghost w-full mt-2" id="btnAbout" type="button"><span class="ico" data-icon="info" aria-hidden="true"></span><span>عن تعافى والخصوصية</span></button>
+    <div class="mt-3 text-center text-[10.5px] text-[#5f7078]" id="appVersion">الإصدار ١٫٥ (بناء ٦)</div>
     <button class="btn btn-ghost w-full mt-2" id="btnSettingsClose" type="button">قفل</button>
   </div>
 </div>
@@ -1074,7 +1080,7 @@
 <!-- celebration -->
 <div id="celebrate" aria-hidden="true">
   <div class="burst">
-    <div class="big gold-text num" id="celebNum">1</div>
+    <div class="big gold-text num" id="celebNum">١</div>
     <div class="mt-1 text-[15px] font-bold text-[#e9eef1]" id="celebLine">يوم جديد في حسابك</div>
     <div class="mt-1 text-[12px] text-[var(--muted)]">كل يوم بيعدّي، إنت بتكبر وهو بيصغر.</div>
   </div>
@@ -1123,11 +1129,11 @@
         'سجّل الأيام اللي عدّت. الرقم ده سلاحك في اللحظة اللي حد جواك هيقولك: مرة واحدة مش هتفرق.'
       ],
       tips: [
-        'قوم امشي 5 دقايق بره الأوضة، من غير موبايل في إيدك.',
+        'قوم امشي ٥ دقايق بره الأوضة، من غير موبايل في إيدك.',
         'اشرب مية، وغسل وشك، وغيّر المكان اللي إنت قاعد فيه.',
         'افتح دفتر أو نوتة واكتب: «أنا في يوم كام، وليه مش هرجع دلوقتي».'
       ],
-      reassure: 'إنت في أنضف مرحلة في الرحلة: المرحلة اللي مش فيها نشوة، وفيها إنت بس. الهدوء ده مش فراغ، ده تعافي بيكتمل. استحمل 10 دقايق وهترجع أقوى.'
+      reassure: 'إنت في أنضف مرحلة في الرحلة: المرحلة اللي مش فيها نشوة، وفيها إنت بس. الهدوء ده مش فراغ، ده تعافي بيكتمل. استحمل ١٠ دقايق وهترجع أقوى.'
     },
     {
       id: 3, min: 31, max: 60,
@@ -1142,10 +1148,10 @@
       ],
       tips: [
         'افتح قايمة الحاجات اللي كنت مؤجلها، واعمل حاجة واحدة منها دلوقتي.',
-        'اتوضّى وصلي ركعتين، أو اقعد 3 دقايق ساكت من غير شاشة.',
+        'اتوضّى وصلي ركعتين، أو اقعد ٣ دقايق ساكت من غير شاشة.',
         'افتكر أرخص لحظة في حياتك اللي جات من العادة دي، واكتبها في نوتة.'
       ],
-      reassure: 'إنت دلوقتي أقوى من الإحساس ده بكتير. اللي بنيته في 30 يوم مش هيتهد بـ10 دقايق. اقفل الشاشة وارجع للي بتعمله.'
+      reassure: 'إنت دلوقتي أقوى من الإحساس ده بكتير. اللي بنيته في ٣٠ يوم مش هيتهد بـ١٠ دقايق. اقفل الشاشة وارجع للي بتعمله.'
     },
     {
       id: 4, min: 61, max: 99999,
@@ -1155,40 +1161,40 @@
         'إعادة ضبط كاملة. الدماغ اللي كان مخطوف رجع لصاحبه. إنت حرّ، والحرية دي مش هتتباع بأي لحظة عابرة.',
         'فوق التسعين يوم، إنت مش بس تركت عادة. إنت بنيت إنسان جديد بيعرف يقول لنفسه: لأ.',
         'التاج مش للفلوس ولا للقوة. التاج للي انتصر على نفسه في أوضته، لوحده، من غير حد يشوفه.',
-        'اللي اتبنى في 90 يوم مش بيتكسر في 9 دقايق. افتكر كده كل مرة الدنيا تضغط عليك.',
+        'اللي اتبنى في ٩٠ يوم مش بيتكسر في ٩ دقايق. افتكر كده كل مرة الدنيا تضغط عليك.',
         'إنت دلوقتي في المكان اللي الناس بتحكي عنه. خليك هناك.'
       ],
       tips: [
-        'اقفل الشاشة، وقف، واتنفس 10 مرات ببطء قبل أي قرار.',
+        'اقفل الشاشة، وقف، واتنفس ١٠ مرات ببطء قبل أي قرار.',
         'افتح النوتة واقرا أول يوم كتبت فيه. شوف الفرق.',
         'اعمل حاجة نافعة لحد تاني دلوقتي — الحرية بتكبر لما تتحوّل لعطاء.'
       ],
-      reassure: 'إنت الحرّ. ومش هترجع لقفص إنت كسرته بإيدك. الـ10 دقايق دي هتعدّي، وإنت هتفضل واقف.'
+      reassure: 'إنت الحرّ. ومش هترجع لقفص إنت كسرته بإيدك. الـ١٠ دقايق دي هتعدّي، وإنت هتفضل واقف.'
     }
   ];
 
   var DAILY_TIPS = [
     'المية والحركة والنوم المبكر مش رفاهية — دول أرخص مضاد للرغبة الشديدة.',
-    'الرغبة بتبدأ وتوصل قمتها وتنزل في أقل من 15 دقيقة. عدّي القمة وخلاص.',
+    'الرغبة بتبدأ وتوصل قمتها وتنزل في أقل من ١٥ دقيقة. عدّي القمة وخلاص.',
     'شيل التطبيق من الشاشة الأولى، وامسح الحساب من على الموبايل. الطريق الأقصر هو اللي بينجّي.',
     'لما تحس إنك هتنكسر، غيّر مكانك الأول. الدماغ بتربط المكان بالعادة.',
     'نام بدري. السهر لوحده أخطر من أي إغراء.',
     'اكتب في نوتة: «آخر مرة ندمت إمتى؟» وارجع اقراها في اللحظة الصعبة.',
-    'متحاولش تبقى قوي 24 ساعة. حاول تبقى قوي 10 دقايق، وبعدها 10 تانيين.',
+    'متحاولش تبقى قوي ٢٤ ساعة. حاول تبقى قوي ١٠ دقايق، وبعدها ١٠ تانيين.',
     'الصيام عن الشاشة ساعة واحدة في اليوم بيعمل فرق أكبر من أي قرار كبير.',
     'كل مرة تقول «لأ»، المسار العصبي بتاع الإرادة بيتقوى شوية.',
     'الانتكاسة مش نهاية، هي معلومة. اكتب إيه اللي سبقها وامنع السبب.',
-    'متخليش الموبايل جنب السرير. 80% من المعارك بتتحسم في أول 5 دقايق من الصحيان.',
+    'متخليش الموبايل جنب السرير. ٨٠% من المعارك بتتحسم في أول ٥ دقايق من الصحيان.',
     'اشغل وقت الفراغ قبل ما يشتغل عليك. الفراغ هو الوقود.',
     'قيس نجاحك بعدد المرات اللي عدّيت فيها الرغبة، مش بعدد الأيام بس.',
     'لو وقعت، متسيبش اليوم كله يضيع. الرجوع في نفس الساعة نص انتصار.',
-    'الرياضة بتغيّر كيمياء المخ في 20 دقيقة. امشي ولو 10 دقايق.',
+    'الرياضة بتغيّر كيمياء المخ في ٢٠ دقيقة. امشي ولو ١٠ دقايق.',
     'قول لحد تثق فيه إنك بتحاول. السرية بتحمي العادة، والكلام بيكسرها.',
     'قارن نفسك بنفسك من شهر، مش بحد تاني. إنت في سباق مع نفسك.',
     'الموبايل في أوضة تانية وقت النوم = نوم أعمق ومزاج أهدى.',
     'خد قرار واحد صغير كل يوم. الأيام بتجمع نفسها لوحدها.',
     'مهما كان اليوم وحش، الرقم اللي بنيته مش بيتهد. النهاردة مش بيبدأ من الصفر.',
-    'الشاشة مش بتريّح، هي بتسرق الوقت وترجّع تعب. جرّب 10 دقايق سكوت بدالها.',
+    'الشاشة مش بتريّح، هي بتسرق الوقت وترجّع تعب. جرّب ١٠ دقايق سكوت بدالها.',
     'كل ما تقاوم رغبة، بتكسب ثقة في نفسك مش بتتشرى بفلوس.',
     'جهّز بديل جاهز: مكان تروحه، حد تكلمه، حاجة تعملها. الرغبة بتحب الفراغ.',
     'النهاردة الصعب هو بكرة السهل. عدّي النهاردة وخلاص.',
@@ -1198,12 +1204,12 @@
 
   var WEEK_CHALLENGES = [
     'الأسبوع ده: مفيش موبايل في الأوضة وقت النوم.',
-    'الأسبوع ده: 20 دقيقة مشي كل يوم من غير موبايل في إيدك.',
+    'الأسبوع ده: ٢٠ دقيقة مشي كل يوم من غير موبايل في إيدك.',
     'الأسبوع ده: اكتب في نوتة كل يوم سطر واحد عن إيه اللي عدّى.',
     'الأسبوع ده: قول لحد تثق فيه إنك بتحاول.',
     'الأسبوع ده: صيام عن السوشيال أول ساعة بعد الصحيان.',
     'الأسبوع ده: كل مرة تحس برغبة، قوم غيّر مكانك فورًا.',
-    'الأسبوع ده: نام قبل 12 كل يوم.',
+    'الأسبوع ده: نام قبل ١٢ كل يوم.',
     'الأسبوع ده: اقفل الإشعارات كلها ما عدا المكالمات.'
   ];
 
@@ -1581,11 +1587,10 @@
     var pctEl = $('goalPct');
     if (pctInt === 0) {
       setText('goalPct', 'صفر٪');
-      if (pctEl) pctEl.setAttribute('dir', 'rtl');
     } else {
       setText('goalPct', pctInt + '٪');
-      if (pctEl) pctEl.setAttribute('dir', 'ltr');
     }
+    if (pctEl) pctEl.setAttribute('dir', 'rtl');
     setNum('leftDays', Math.max(0, goal - days));
     setText('goalLabel', String(goal));
 
@@ -1720,7 +1725,7 @@
       title.textContent = r.name;
       var range = document.createElement('div');
       range.className = 'text-[10.5px] text-[var(--muted)]';
-      range.textContent = r.id === 4 ? 'من 61 يوم وفوق' : 'من ' + (r.min === 0 ? 1 : r.min) + ' لـ ' + r.max + ' يوم';
+      range.textContent = r.id === 4 ? 'من ٦١ يوم وفوق' : 'من ' + (r.min === 0 ? 1 : r.min) + ' لـ ' + r.max + ' يوم';
       var desc = document.createElement('div');
       desc.className = 'mt-1 text-[11.5px] leading-[1.75] text-[#9fb0b8]';
       desc.textContent = r.msgs[0];
@@ -1904,7 +1909,7 @@
     if (left <= 0) {
       clearInterval(sosTimer);
       try { localStorage.removeItem(SOS_KEY); } catch (e) {}
-      $('sosHint').textContent = 'عدّت الـ10 دقايق. الموجة عدّت، وإنت لسه واقف.';
+      $('sosHint').textContent = 'عدّت الـ١٠ دقايق. الموجة عدّت، وإنت لسه واقف.';
       $('sosHint').className = 'mt-2 text-[11px] font-bold text-[var(--em-2)]';
     }
   }
@@ -1926,7 +1931,7 @@
     var num = $('breathNum');
     if (num) num.textContent = '4';
     var ph = $('breathPhase');
-    if (ph && resetText !== false) ph.textContent = 'تنفس 4-7-8';
+    if (ph && resetText !== false) ph.textContent = 'تنفس ٤-٧-٨';
     var b = $('btnBreath');
     if (b) b.textContent = 'ابدأ التنفس';
   }
@@ -1957,7 +1962,7 @@
           if (cycles >= 3) {
             stopBreath(false);
             $('breathPhase').textContent = 'تم. جسمك بقى أهدى.';
-            toast('3 دورات تنفس. إنت أقرب للهدوء دلوقتي.');
+            toast('٣ دورات تنفس. إنت أقرب للهدوء دلوقتي.');
             return;
           }
         }
@@ -2308,7 +2313,7 @@
       if (buckets[k] > bestCount) { bestCount = buckets[k]; best = parseInt(k, 10); }
     });
     if (best < 0) return 'لسه محتاجين لحظات أكتر.';
-    var label = best === 0 ? '12 بالليل' : best < 12 ? best + ' الصبح' : best === 12 ? '12 الضهر' : (best - 12) + ' بعد الضهر';
+    var label = best === 0 ? '١٢ بالليل' : best < 12 ? best + ' الصبح' : best === 12 ? '١٢ الضهر' : (best - 12) + ' بعد الضهر';
     return 'أكتر لحظات الضعف بتيجي الساعة ' + label + ' (' + bestCount + ' مرة). جهّز نفسك قبلها.';
   }
 
@@ -2936,7 +2941,21 @@
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          // اسأل عن تحديث كل ما التطبيق يفتح، ولو فيه إصدار جديد اعمله تفعيل
+          try { if (reg && reg.update) reg.update(); } catch (e) {}
+          if (reg && reg.addEventListener) {
+            reg.addEventListener('updatefound', function () {
+              var sw = reg.installing;
+              if (!sw) return;
+              sw.addEventListener('statechange', function () {
+                if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+                  try { sw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+                }
+              });
+            });
+          }
+        }).catch(function () {});
       });
     }
   }

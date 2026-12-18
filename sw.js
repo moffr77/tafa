@@ -1,13 +1,13 @@
-/* تعافى — service worker: offline-first */
-const CACHE = 'tafa-v2';
+/* تعافى — service worker
+   الكاش مربوط برقم الإصدار: أي إصدار جديد بيمسح القديم بالكامل،
+   وطلبات التنقل بتيجي من الشبكة الأول عشان التحديث يوصل فورًا. */
+const CACHE = 'tafa-1.5.6';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
-  './icon-512.png',
-  'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap'
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -28,38 +28,41 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;   // never intercept CDNs
 
-  // App shell: network first, fall back to cache (and to index.html for navigations)
+  // التنقل: الشبكة الأول، والكاش بديل وقت الأوفلاين
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'no-store' });
         const cache = await caches.open(CACHE);
         cache.put('./index.html', fresh.clone());
         return fresh;
       } catch (err) {
         const cache = await caches.open(CACHE);
-        return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+        const cached = (await cache.match(req)) || (await cache.match('./index.html'));
+        return cached || new Response('أوفلاين', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
     })());
     return;
   }
 
-  // Everything else: cache first, then network (and remember it)
+  // الملفات الثابتة: الكاش الأول مع تحديث في الخلفية
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req);
-    if (hit) return hit;
-    try {
-      const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+    const cached = await cache.match(req);
+    const network = fetch(req).then((res) => {
+      if (res && res.ok) cache.put(req, res.clone());
       return res;
-    } catch (err) {
-      return (await cache.match(req)) || Response.error();
-    }
+    }).catch(() => null);
+    return cached || (await network) || new Response('', { status: 504 });
   })());
 });
