@@ -2195,18 +2195,36 @@ img, video { max-width: 100%; height: auto; }
     $('calCount').textContent = numWord(filled);
   }
 
-  function paintMsg(rank) {
+  function paintMsgs(list) {
     var box = $('msgBox');
     var txt = $('msgText');
+    if (!box || !txt || !list || !list.length) return;
     box.classList.add('out');
     setTimeout(function () {
-      txt.textContent = rank.msgs[msgIndex % rank.msgs.length];
+      txt.textContent = list[msgIndex % list.length];
       box.classList.remove('out');
     }, 180);
   }
 
+  function paintMsg(rank) {
+    paintMsgs(rank.msgs);
+  }
+
+  // رسايل بتشتغل قبل ما المستخدم يبدأ: الزرار لازم يعمل حاجة من أول شاشة.
+  var START_MSGS = [
+    'أول خطوة مش إنك تبقى قوي، أول خطوة إنك تختار تبدأ. اختار وقت بدايتك فوق.',
+    'مش لازم تبدأ من أول الشهر ولا من يوم جمعة. ابدأ من الوقت اللي إنت فيه دلوقتي.',
+    'العدّاد مش بيعاتبك على اللي فات، بيحسب من اللحظة اللي تختارها.',
+    'لو بدأت قبل كده ورجعت، حدّد الوقت الحقيقي. الرقم الأمين أنفع من الرقم الحلو.',
+    'كل حاجة هنا على جهازك: مفيش حساب، مفيش سيرفر، ومفيش حد بيشوف حاجة.'
+  ];
+
   function rotateMsg() {
-    if (!S) return;
+    if (!S) {
+      msgIndex = (msgIndex + 1) % START_MSGS.length;
+      paintMsgs(START_MSGS);
+      return;
+    }
     var rank = rankFor(Math.floor(elapsedMs() / DAY));
     msgIndex = (msgIndex + 1) % rank.msgs.length;
     paintMsg(rank);
@@ -3282,7 +3300,10 @@ img, video { max-width: 100%; height: auto; }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if ($('sheetSOS').classList.contains('show')) closeSOS();
-        else closeAllSheets();
+        else if (!S) {
+          // قبل ما يبدأ مفيش شاشة ورا الشيت، فمينفعش يتقفل ويسيب كنترول ميت
+          if (!$('sheetFirst').classList.contains('show')) openSheet('sheetFirst');
+        } else closeAllSheets();
       }
     });
 
